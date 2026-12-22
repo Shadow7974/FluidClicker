@@ -141,4 +141,4 @@ Use this checklist before tagging a release (`git tag v0.1.0 && git push origin 
 
 ## License
 
-Open source — distributed as-is without warranty. Check repository files for details.
+Released under the **MIT License** — see [LICENSE](LICENSE) for details.
