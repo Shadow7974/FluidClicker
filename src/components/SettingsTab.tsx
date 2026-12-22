@@ -1,13 +1,8 @@
 import {
   CheckCircle2,
   ExternalLink,
-  Keyboard,
-  Lock,
-  Monitor,
   RefreshCw,
   RotateCcw,
-  Shield,
-  ShieldCheck,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -35,10 +30,10 @@ interface SettingsTabProps {
 }
 
 const CORNERS: { id: FailSafeCorner; label: string }[] = [
-  { id: "top_left", label: "Top-Left" },
-  { id: "top_right", label: "Top-Right" },
-  { id: "bottom_left", label: "Bottom-Left" },
-  { id: "bottom_right", label: "Bottom-Right" },
+  { id: "top_left", label: "TL" },
+  { id: "top_right", label: "TR" },
+  { id: "bottom_left", label: "BL" },
+  { id: "bottom_right", label: "BR" },
 ];
 
 export function SettingsTab({
@@ -100,27 +95,24 @@ export function SettingsTab({
   };
 
   return (
-    <div className="space-y-3 pb-3">
-      {/* Hotkey & Activation */}
-      <section className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-2.5 flex items-center gap-1.5">
-          <Keyboard className="h-3.5 w-3.5 text-sky-500" />
-          <h2 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-            Global Hotkey
-          </h2>
-        </div>
+    <div className="space-y-2">
+      {/* Hotkey */}
+      <section className="rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 className="mb-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+          Hotkey
+        </h2>
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-slate-600 dark:text-slate-300">
-            Start / Stop Shortcut
+          <span className="text-xs text-zinc-600 dark:text-zinc-300">
+            Shortcut
           </span>
           <button
             type="button"
             onClick={toggleRecordingHotkey}
-            className={`min-w-[140px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`min-w-[128px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               recordingHotkey
-                ? "border-sky-500 bg-sky-500/12 text-sky-700 ring-2 ring-sky-500/25 dark:text-sky-300"
-                : "border-slate-200 bg-slate-50 text-slate-900 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                ? "border-blue-500 bg-blue-500/10 text-blue-700 ring-2 ring-blue-500/20 dark:text-blue-300"
+                : "border-zinc-200 bg-zinc-50 text-zinc-900 hover:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
             }`}
           >
             {recordingHotkey
@@ -130,19 +122,19 @@ export function SettingsTab({
         </div>
 
         {hotkeyError && (
-          <p className="mt-2 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1.5 text-[11px] text-rose-700 dark:text-rose-300">
+          <p className="mt-1.5 text-[11px] text-red-600 dark:text-red-400">
             {hotkeyError}
           </p>
         )}
 
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+        <div className="mt-2 flex items-center justify-between gap-2 border-t border-zinc-100 pt-2 dark:border-zinc-800">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs text-slate-600 dark:text-slate-300">
-              Activation Mode
+            <span className="text-xs text-zinc-600 dark:text-zinc-300">
+              Mode
             </span>
-            <InfoTip text="Toggle starts/stops on each press. Hold clicks only while you keep the hotkey pressed." />
+            <InfoTip text="Toggle starts/stops per press; Hold runs while held." />
           </div>
-          <div className="flex rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
+          <div className="flex rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800">
             {(["toggle", "hold"] as const).map((mode) => (
               <button
                 key={mode}
@@ -150,10 +142,10 @@ export function SettingsTab({
                 onClick={() =>
                   onUpdateSettings({ ...settings, hotkey_mode: mode })
                 }
-                className={`rounded-md px-3 py-1 text-[11px] font-semibold capitalize transition-colors ${
+                className={`rounded px-2.5 py-0.5 text-[11px] font-medium capitalize transition-colors ${
                   settings.hotkey_mode === mode
-                    ? "bg-white text-slate-900 shadow-2xs dark:bg-slate-950 dark:text-slate-100"
-                    : "text-slate-500 dark:text-slate-400"
+                    ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                    : "text-zinc-500 dark:text-zinc-400"
                 }`}
               >
                 {mode}
@@ -163,25 +155,22 @@ export function SettingsTab({
         </div>
       </section>
 
-      {/* Safety & Speed Limits */}
-      <section className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-2.5 flex items-center gap-1.5">
-          <Shield className="h-3.5 w-3.5 text-sky-500" />
-          <h2 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-            Safety &amp; Speed Cap
-          </h2>
-        </div>
+      {/* Safety & Speed */}
+      <section className="rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 className="mb-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+          Safety &amp; Speed
+        </h2>
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
-              Corner Fail-Safe
+            <span className="text-xs text-zinc-600 dark:text-zinc-300">
+              Corner fail-safe
             </span>
-            <InfoTip text="Emergency stop: slam your cursor into the selected screen corner to stop clicking immediately." />
+            <InfoTip text="Move cursor into this screen corner to stop immediately." />
           </div>
           <ToggleSwitch
             checked={settings.fail_safe_enabled}
-            label="Toggle corner fail-safe"
+            label="Corner fail-safe"
             onChange={(val) =>
               onUpdateSettings({ ...settings, fail_safe_enabled: val })
             }
@@ -189,34 +178,28 @@ export function SettingsTab({
         </div>
 
         {settings.fail_safe_enabled && (
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
-            <div>
-              <span className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Corner
-              </span>
-              <div className="grid grid-cols-2 gap-1">
-                {CORNERS.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() =>
-                      onUpdateSettings({ ...settings, fail_safe_corner: c.id })
-                    }
-                    className={`rounded-md border px-1.5 py-1 text-[10px] font-semibold transition-colors ${
-                      settings.fail_safe_corner === c.id
-                        ? "border-sky-500/45 bg-sky-500/12 text-sky-700 dark:text-sky-300"
-                        : "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"
-                    }`}
-                  >
-                    {c.label}
-                  </button>
-                ))}
-              </div>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="flex rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800">
+              {CORNERS.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() =>
+                    onUpdateSettings({ ...settings, fail_safe_corner: c.id })
+                  }
+                  className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                    settings.fail_safe_corner === c.id
+                      ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                      : "text-zinc-500 dark:text-zinc-400"
+                  }`}
+                >
+                  {c.label}
+                </button>
+              ))}
             </div>
-            <label className="block">
-              <span className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Tolerance (px)
-              </span>
+
+            <label className="flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+              <span>Tolerance</span>
               <input
                 type="number"
                 min={1}
@@ -231,25 +214,23 @@ export function SettingsTab({
                     ),
                   })
                 }
-                className="tabular-nums w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="tabular-nums w-12 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-right text-xs font-medium text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
+              <span>px</span>
             </label>
           </div>
         )}
 
-        <div className="mt-3 border-t border-slate-100 pt-2.5 dark:border-slate-800">
-          <div className="mb-1.5 flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
-                Max CPS Cap
-              </span>
-              <InfoTip text="Default cap is 100 CPS for stability. Very high speeds (down to 1 ms) can saturate OS input queues." />
-            </div>
-            <span className="tabular-nums text-xs font-semibold text-sky-600 dark:text-sky-400">
-              {settings.custom_max_cps} CPS
+        <div className="mt-2.5 border-t border-zinc-100 pt-2 dark:border-zinc-800">
+          <div className="mb-1 flex items-center justify-between">
+            <span className="text-xs text-zinc-600 dark:text-zinc-300">
+              Max CPS
+            </span>
+            <span className="tabular-nums text-xs font-medium text-zinc-900 dark:text-zinc-100">
+              {settings.custom_max_cps}
             </span>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <input
               type="range"
               min={10}
@@ -262,7 +243,7 @@ export function SettingsTab({
                   custom_max_cps: Number(e.target.value),
                 })
               }
-              className="flex-1 accent-sky-600"
+              className="flex-1 accent-blue-600"
             />
             <input
               type="number"
@@ -281,13 +262,13 @@ export function SettingsTab({
                   ),
                 })
               }
-              className="tabular-nums w-16 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-right text-xs font-medium dark:border-slate-700 dark:bg-slate-950"
+              className="tabular-nums w-14 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-right text-xs font-medium dark:border-zinc-700 dark:bg-zinc-950"
             />
           </div>
 
-          <div className="mt-2.5 flex items-center justify-between">
-            <span className="text-xs text-slate-600 dark:text-slate-300">
-              Unlock High Speed (up to 1000 CPS)
+          <div className="mt-2 flex items-center justify-between">
+            <span className="text-xs text-zinc-600 dark:text-zinc-300">
+              Unlock high speed
             </span>
             <ToggleSwitch
               checked={settings.high_speed_unlocked}
@@ -299,29 +280,26 @@ export function SettingsTab({
         </div>
       </section>
 
-      {/* Appearance & Window */}
-      <section className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-2.5 flex items-center gap-1.5">
-          <Monitor className="h-3.5 w-3.5 text-sky-500" />
-          <h2 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-            Window &amp; Appearance
-          </h2>
-        </div>
+      {/* App */}
+      <section className="rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 className="mb-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+          App
+        </h2>
 
         <div className="flex items-center justify-between">
-          <span className="text-xs text-slate-600 dark:text-slate-300">
+          <span className="text-xs text-zinc-600 dark:text-zinc-300">
             Theme
           </span>
-          <div className="flex rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
+          <div className="flex rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800">
             {(["system", "dark", "light"] as ThemeMode[]).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => onUpdateSettings({ ...settings, theme: t })}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-semibold capitalize transition-colors ${
+                className={`rounded px-2.5 py-0.5 text-[11px] font-medium capitalize transition-colors ${
                   settings.theme === t
-                    ? "bg-white text-slate-900 shadow-2xs dark:bg-slate-950 dark:text-slate-100"
-                    : "text-slate-500 dark:text-slate-400"
+                    ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                    : "text-zinc-500 dark:text-zinc-400"
                 }`}
               >
                 {t}
@@ -330,28 +308,10 @@ export function SettingsTab({
           </div>
         </div>
 
-        <div className="mt-2.5 flex items-center justify-between">
-          <span className="text-xs text-slate-600 dark:text-slate-300">
-            Always on top
+        <div className="mt-2 flex items-center justify-between">
+          <span className="text-xs text-zinc-600 dark:text-zinc-300">
+            Minimize to tray on close
           </span>
-          <ToggleSwitch
-            checked={settings.always_on_top}
-            label="Always on top"
-            onChange={(val) =>
-              onUpdateSettings({ ...settings, always_on_top: val })
-            }
-          />
-        </div>
-
-        <div className="mt-2.5 flex items-center justify-between">
-          <div>
-            <span className="block text-xs text-slate-600 dark:text-slate-300">
-              Minimize to tray on close
-            </span>
-            <span className="block text-[10px] text-slate-400 dark:text-slate-500">
-              Off by default so closing the window exits cleanly.
-            </span>
-          </div>
           <ToggleSwitch
             checked={settings.minimize_to_tray}
             label="Minimize to tray on close"
@@ -360,89 +320,59 @@ export function SettingsTab({
             }
           />
         </div>
-      </section>
-
-      {/* Platform & Presets */}
-      <section className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-2.5 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-            <h2 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-              Platform &amp; Security
-            </h2>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
-            <Lock className="h-2.5 w-2.5" />
-            100% Offline
-          </span>
-        </div>
 
         {permissions.requires_accessibility && (
-          <div className="mb-2.5 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-950/60">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200">
-                  macOS Accessibility
-                </span>
-                <InfoTip text="Required by macOS to send synthetic clicks and read global hotkeys. Screen Recording is NOT required." />
-              </div>
-              {permissions.accessibility_granted ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Granted
-                </span>
-              ) : (
-                <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                  Missing
-                </span>
-              )}
+          <div className="mt-2 flex items-center justify-between border-t border-zinc-100 pt-2 dark:border-zinc-800">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs text-zinc-600 dark:text-zinc-300">
+                macOS Accessibility
+              </span>
+              <InfoTip text="Required by macOS for synthetic input and global hotkeys." />
             </div>
-            {!permissions.accessibility_granted && (
-              <div className="mt-2 flex items-center gap-2">
+            {permissions.accessibility_granted ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Granted
+              </span>
+            ) : (
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={onOpenAccessibilitySettings}
-                  className="inline-flex items-center gap-1 rounded-md bg-sky-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-sky-700"
+                  className="inline-flex items-center gap-1 rounded bg-blue-600 px-2 py-0.5 text-[11px] font-medium text-white hover:bg-blue-700"
                 >
-                  Open Accessibility Settings
+                  Open Settings
                   <ExternalLink className="h-3 w-3" />
                 </button>
                 <button
                   type="button"
                   onClick={onRecheckPermissions}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  aria-label="Re-check permissions"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded border border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   <RefreshCw className="h-3 w-3" />
-                  Re-check
                 </button>
               </div>
             )}
           </div>
         )}
 
-        <div className="mb-2.5 flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] text-slate-600 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-300">
+        <div className="mt-2 flex items-center justify-between border-t border-zinc-100 pt-2 dark:border-zinc-800">
           <div className="flex items-center gap-1.5">
-            <span className="font-medium">Windows Admin / UIPI</span>
-            <InfoTip text="If a game runs as Administrator, Windows blocks input from non-admin apps. Run both at the same privilege level if clicks don't register." />
+            <span className="text-xs text-zinc-600 dark:text-zinc-300">
+              Windows UIPI
+            </span>
+            <InfoTip text="Run at the same privilege level as elevated games." />
           </div>
-          <span className="text-[10px] text-slate-400">
-            Backend: {permissions.platform}
-          </span>
+          <button
+            type="button"
+            onClick={onRestorePresets}
+            className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            <RotateCcw className="h-3 w-3" />
+            Restore default presets
+          </button>
         </div>
-
-        <p className="mb-3 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
-          Zero network calls, zero telemetry, zero auto-updater. Settings are
-          saved locally with atomic writes to prevent corruption.
-        </p>
-
-        <button
-          type="button"
-          onClick={onRestorePresets}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Restore Default Presets
-        </button>
       </section>
 
       <HighSpeedModal
@@ -460,17 +390,17 @@ export function SettingsTab({
 interface ToggleSwitchProps {
   checked: boolean;
   label: string;
-  tone?: "sky" | "amber";
+  tone?: "blue" | "amber";
   onChange: (next: boolean) => void;
 }
 
 function ToggleSwitch({
   checked,
   label,
-  tone = "sky",
+  tone = "blue",
   onChange,
 }: ToggleSwitchProps) {
-  const activeBg = tone === "amber" ? "bg-amber-600" : "bg-sky-600";
+  const activeBg = tone === "amber" ? "bg-amber-600" : "bg-blue-600";
   return (
     <button
       type="button"
@@ -478,13 +408,13 @@ function ToggleSwitch({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-        checked ? activeBg : "bg-slate-300 dark:bg-slate-700"
+      className={`relative inline-flex h-4.5 w-8 shrink-0 items-center rounded-full transition-colors ${
+        checked ? activeBg : "bg-zinc-300 dark:bg-zinc-700"
       }`}
     >
       <span
-        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-          checked ? "translate-x-[18px]" : "translate-x-[3px]"
+        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+          checked ? "translate-x-[15px]" : "translate-x-[2px]"
         }`}
       />
     </button>

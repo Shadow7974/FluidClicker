@@ -1,14 +1,12 @@
-import { FolderKanban, MousePointerClick, Settings } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
 import { AccessibilityBanner } from "./components/AccessibilityBanner";
 import { BottomBar } from "./components/BottomBar";
 import { ClickerTab } from "./components/ClickerTab";
 import { PickerOverlay } from "./components/PickerOverlay";
-import { ProfileBar } from "./components/ProfileBar";
 import { ProfilesTab } from "./components/ProfilesTab";
 import { SettingsTab } from "./components/SettingsTab";
-import { TopBar } from "./components/TopBar";
+import { TopBar, type TabId } from "./components/TopBar";
 import {
   configsEqual,
   type AppSettings,
@@ -17,8 +15,6 @@ import {
   type EngineStatusPayload,
   type PermissionStatus,
 } from "./types";
-
-type TabId = "clicker" | "profiles" | "settings";
 
 const DEFAULT_STATUS: EngineStatusPayload = {
   state: "idle",
@@ -61,12 +57,11 @@ function MainApp() {
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
-      toastTimerRef.current = window.setTimeout(() => setToast(null), 3200);
+      toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
     },
     [],
   );
 
-  // Initial bootstrap
   useEffect(() => {
     let active = true;
     void api
@@ -80,7 +75,7 @@ function MainApp() {
       })
       .catch((err) => {
         if (!active) return;
-        showToast(`Failed to load configuration: ${String(err)}`, "error");
+        showToast(String(err), "error");
       });
 
     return () => {
@@ -88,7 +83,6 @@ function MainApp() {
     };
   }, [showToast]);
 
-  // Apply theme (System / Dark / Light)
   useEffect(() => {
     const theme = store?.settings.theme ?? "system";
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -103,7 +97,6 @@ function MainApp() {
     }
   }, [store?.settings.theme]);
 
-  // Event listeners + focus permission re-check
   useEffect(() => {
     let unlistenStatus: (() => void) | undefined;
     let unlistenPicker: (() => void) | undefined;
@@ -124,7 +117,7 @@ function MainApp() {
             },
           };
         });
-        showToast(`Target locked to X: ${pt.x}, Y: ${pt.y}`);
+        showToast(`Target: ${pt.x}, ${pt.y}`);
       })
       .then((fn) => {
         unlistenPicker = fn;
@@ -197,7 +190,7 @@ function MainApp() {
         const updated = await api.setHotkey(shortcut);
         setStore(updated);
         setHotkeyError(null);
-        showToast("Global hotkey updated.");
+        showToast("Hotkey updated");
       } catch (err) {
         setHotkeyError(String(err));
         showToast(String(err), "error");
@@ -222,7 +215,6 @@ function MainApp() {
   const handleStart = async () => {
     if (!store) return;
     try {
-      // Flush pending draft changes immediately so worker always uses latest values.
       if (draftTimerRef.current !== null) {
         window.clearTimeout(draftTimerRef.current);
         draftTimerRef.current = null;
@@ -255,7 +247,7 @@ function MainApp() {
       .saveActiveProfile(store.last_active_profile_id, store.draft_config)
       .then((next) => {
         setStore(next);
-        showToast("Profile saved.");
+        showToast("Saved");
       })
       .catch((err) => showToast(String(err), "error"));
   };
@@ -266,7 +258,7 @@ function MainApp() {
       .createProfile(name, store.draft_config)
       .then((next) => {
         setStore(next);
-        showToast(`Created profile "${name}".`);
+        showToast(`Created "${name}"`);
       })
       .catch((err) => showToast(String(err), "error"));
   };
@@ -276,7 +268,7 @@ function MainApp() {
       .renameProfile(id, newName)
       .then((next) => {
         setStore(next);
-        showToast("Profile renamed.");
+        showToast("Renamed");
       })
       .catch((err) => showToast(String(err), "error"));
   };
@@ -286,7 +278,7 @@ function MainApp() {
       .duplicateProfile(id)
       .then((next) => {
         setStore(next);
-        showToast("Profile duplicated.");
+        showToast("Duplicated");
       })
       .catch((err) => showToast(String(err), "error"));
   };
@@ -296,7 +288,7 @@ function MainApp() {
       .deleteProfile(id)
       .then((next) => {
         setStore(next);
-        showToast("Profile deleted.");
+        showToast("Deleted");
       })
       .catch((err) => showToast(String(err), "error"));
   };
@@ -305,7 +297,7 @@ function MainApp() {
     void api
       .exportProfilesDialog(profileId)
       .then((saved) => {
-        if (saved) showToast("Profiles exported to JSON.");
+        if (saved) showToast("Exported");
       })
       .catch((err) => showToast(String(err), "error"));
   };
@@ -316,13 +308,11 @@ function MainApp() {
       .then((res) => {
         if (!res) return;
         setStore(res.store);
-        const renamedNote =
+        const suffix =
           res.report.renamed.length > 0
             ? ` (${res.report.renamed.length} renamed)`
             : "";
-        showToast(
-          `Imported ${res.report.imported_count} profile(s)${renamedNote}.`,
-        );
+        showToast(`Imported ${res.report.imported_count}${suffix}`);
       })
       .catch((err) => showToast(String(err), "error"));
   };
@@ -332,7 +322,7 @@ function MainApp() {
       .restoreDefaultPresets()
       .then((next) => {
         setStore(next);
-        showToast("Default presets restored.");
+        showToast("Presets restored");
       })
       .catch((err) => showToast(String(err), "error"));
   };
@@ -349,7 +339,7 @@ function MainApp() {
       .then((next) => {
         setStore(next);
         showToast(
-          `Captured X: ${next.draft_config.target.x}, Y: ${next.draft_config.target.y}`,
+          `Target: ${next.draft_config.target.x}, ${next.draft_config.target.y}`,
         );
       })
       .catch((err) => showToast(String(err), "error"));
@@ -361,7 +351,7 @@ function MainApp() {
       .then((perms) => {
         setPermissions(perms);
         if (perms.accessibility_granted) {
-          showToast("Accessibility permission granted.");
+          showToast("Accessibility granted");
         }
       })
       .catch((err) => showToast(String(err), "error"));
@@ -369,19 +359,18 @@ function MainApp() {
 
   if (!store) {
     return (
-      <main className="flex h-full items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="text-center">
-          <div className="mx-auto mb-2 h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-sky-600 dark:border-slate-700" />
-          <p className="text-xs text-slate-500">Loading FluidClicker…</p>
-        </div>
+      <main className="flex h-full items-center justify-center bg-zinc-100 dark:bg-zinc-950">
+        <p className="text-xs text-zinc-500">Loading…</p>
       </main>
     );
   }
 
   return (
-    <div className="flex h-full flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex h-full flex-col bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
       <TopBar
         engineState={status.state}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
         alwaysOnTop={store.settings.always_on_top}
         onToggleAlwaysOnTop={() =>
           handleUpdateSettings({
@@ -389,10 +378,6 @@ function MainApp() {
             always_on_top: !store.settings.always_on_top,
           })
         }
-        onOpenSettings={() =>
-          setActiveTab((prev) => (prev === "settings" ? "clicker" : "settings"))
-        }
-        isSettingsActive={activeTab === "settings"}
       />
 
       <AccessibilityBanner
@@ -405,66 +390,14 @@ function MainApp() {
         onRecheck={handleRecheckPermissions}
       />
 
-      <ProfileBar
-        profiles={store.profiles}
-        activeProfileId={store.last_active_profile_id}
-        isDirty={isDirty}
-        onSelect={handleSelectProfile}
-        onSave={handleSaveProfile}
-        onCreate={handleCreateProfile}
-        onDuplicate={() =>
-          store.last_active_profile_id &&
-          handleDuplicateProfile(store.last_active_profile_id)
-        }
-        onDelete={() =>
-          store.last_active_profile_id &&
-          handleDeleteProfile(store.last_active_profile_id)
-        }
-      />
-
-      {/* Primary navigation tabs */}
-      <nav
-        aria-label="Sections"
-        className="flex shrink-0 border-b border-slate-200/80 bg-white px-3 dark:border-slate-800 dark:bg-slate-900/70"
-      >
-        {(
-          [
-            ["clicker", "Clicker", MousePointerClick],
-            ["profiles", "Profiles", FolderKanban],
-            ["settings", "Settings", Settings],
-          ] as const
-        ).map(([id, label, Icon]) => {
-          const active = activeTab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActiveTab(id)}
-              className={`relative flex flex-1 items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-colors ${
-                active
-                  ? "text-sky-600 dark:text-sky-400"
-                  : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-              {active && (
-                <span className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-sky-600 dark:bg-sky-400" />
-              )}
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Scrollable tab body */}
-      <main className="fc-scroll min-h-0 flex-1 overflow-y-auto px-3 pt-3">
+      <main className="fc-scroll min-h-0 flex-1 overflow-y-auto px-3 py-2.5">
         {toast && (
           <div
             role="status"
-            className={`mb-2.5 rounded-lg border px-3 py-1.5 text-[11px] font-medium ${
+            className={`mb-2 rounded-md border px-2.5 py-1 text-[11px] font-medium ${
               toast.tone === "error"
-                ? "border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300"
-                : "border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-200"
+                ? "border-red-500/35 bg-red-500/10 text-red-700 dark:text-red-300"
+                : "border-zinc-300 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
             }`}
           >
             {toast.message}
@@ -475,6 +408,12 @@ function MainApp() {
           <ClickerTab
             config={store.draft_config}
             settings={store.settings}
+            profiles={store.profiles}
+            activeProfileId={store.last_active_profile_id}
+            isDirty={isDirty}
+            onSelectProfile={handleSelectProfile}
+            onSaveProfile={handleSaveProfile}
+            onCreateProfile={handleCreateProfile}
             onChange={handleDraftChange}
             onPickLocation={handlePickLocation}
             onCaptureCursorNow={handleCaptureCursorNow}

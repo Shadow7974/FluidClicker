@@ -1,94 +1,97 @@
-import { MousePointerClick, Pin, PinOff, Settings } from "lucide-react";
+import { Pin, PinOff } from "lucide-react";
 import type { EngineState } from "../types";
+
+export type TabId = "clicker" | "profiles" | "settings";
 
 interface TopBarProps {
   engineState: EngineState;
+  activeTab: TabId;
+  onTabChange: (tab: TabId) => void;
   alwaysOnTop: boolean;
   onToggleAlwaysOnTop: () => void;
-  onOpenSettings: () => void;
-  isSettingsActive: boolean;
 }
+
+const TABS: { id: TabId; label: string }[] = [
+  { id: "clicker", label: "Clicker" },
+  { id: "profiles", label: "Profiles" },
+  { id: "settings", label: "Settings" },
+];
 
 export function TopBar({
   engineState,
+  activeTab,
+  onTabChange,
   alwaysOnTop,
   onToggleAlwaysOnTop,
-  onOpenSettings,
-  isSettingsActive,
 }: TopBarProps) {
-  const badge =
+  const dotClass =
     engineState === "running"
-      ? {
-          label: "RUNNING",
-          cls: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:text-emerald-300",
-          dot: "bg-emerald-500 animate-pulse",
-        }
+      ? "bg-emerald-500 animate-pulse"
       : engineState === "holding"
-        ? {
-            label: "HOLDING",
-            cls: "bg-amber-500/15 text-amber-700 border-amber-500/30 dark:text-amber-300",
-            dot: "bg-amber-500 animate-pulse",
-          }
-        : {
-            label: "IDLE",
-            cls: "bg-slate-200/70 text-slate-600 border-slate-300/70 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
-            dot: "bg-slate-400 dark:bg-slate-500",
-          };
+        ? "bg-amber-500 animate-pulse"
+        : "bg-zinc-400 dark:bg-zinc-600";
+
+  const statusLabel =
+    engineState === "running"
+      ? "Running"
+      : engineState === "holding"
+        ? "Holding"
+        : "Idle";
 
   return (
-    <header className="flex shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/90 px-3.5 py-2.5 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/90">
-      <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-slate-900 via-sky-700 to-sky-500 text-white shadow-xs">
-          <MousePointerClick className="h-4 w-4" />
-        </div>
-        <div className="flex items-center gap-2">
-          <h1 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
-            FluidClicker
-          </h1>
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider ${badge.cls}`}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
-            {badge.label}
-          </span>
-        </div>
+    <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="flex shrink-0 items-center gap-1.5" title={statusLabel}>
+        <span
+          aria-label={`Status: ${statusLabel}`}
+          className={`h-2 w-2 rounded-full ${dotClass}`}
+        />
+        <span className="text-xs font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+          FluidClicker
+        </span>
       </div>
 
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={onToggleAlwaysOnTop}
-          title={alwaysOnTop ? "Always on top: ON" : "Always on top: OFF"}
-          aria-label="Toggle always on top"
-          aria-pressed={alwaysOnTop}
-          className={`inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
-            alwaysOnTop
-              ? "border-sky-500/30 bg-sky-500/12 text-sky-600 dark:text-sky-400"
-              : "border-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-          }`}
-        >
-          {alwaysOnTop ? (
-            <Pin className="h-3.5 w-3.5" />
-          ) : (
-            <PinOff className="h-3.5 w-3.5" />
-          )}
-        </button>
+      <nav
+        aria-label="Sections"
+        className="flex items-center rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800"
+      >
+        {TABS.map((tab) => {
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onTabChange(tab.id)}
+              aria-current={active ? "page" : undefined}
+              className={`rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                active
+                  ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                  : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </nav>
 
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          title="Settings"
-          aria-label="Open Settings"
-          aria-pressed={isSettingsActive}
-          className={`inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors ${
-            isSettingsActive
-              ? "border-sky-500/30 bg-sky-500/12 text-sky-600 dark:text-sky-400"
-              : "border-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-          }`}
-        >
-          <Settings className="h-3.5 w-3.5" />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onToggleAlwaysOnTop}
+        title={alwaysOnTop ? "Always on top: On" : "Always on top: Off"}
+        aria-label="Toggle always on top"
+        aria-pressed={alwaysOnTop}
+        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors ${
+          alwaysOnTop
+            ? "border-blue-500/35 bg-blue-500/10 text-blue-600 dark:border-blue-400/35 dark:text-blue-400"
+            : "border-transparent text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+        }`}
+      >
+        {alwaysOnTop ? (
+          <Pin className="h-3.5 w-3.5" />
+        ) : (
+          <PinOff className="h-3.5 w-3.5" />
+        )}
+      </button>
     </header>
   );
 }

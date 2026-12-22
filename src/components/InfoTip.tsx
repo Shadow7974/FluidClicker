@@ -6,11 +6,6 @@ interface InfoTipProps {
   label?: string;
 }
 
-/**
- * Reusable `?` info popover supporting hover, click toggle, outside-click,
- * and Escape dismissal, with viewport-safe horizontal alignment so it never
- * clips inside the compact 440 px window.
- */
 export function InfoTip({ text, label = "More information" }: InfoTipProps) {
   const [open, setOpen] = useState(false);
   const [align, setAlign] = useState<"left" | "center" | "right">("center");
@@ -31,7 +26,7 @@ export function InfoTip({ text, label = "More information" }: InfoTipProps) {
     } else {
       setAlign("center");
     }
-    setPlaceAbove(vh - rect.bottom < 120 && rect.top > 120);
+    setPlaceAbove(vh - rect.bottom < 100 && rect.top > 100);
   };
 
   useEffect(() => {
@@ -81,7 +76,7 @@ export function InfoTip({ text, label = "More information" }: InfoTipProps) {
           updatePlacement();
           setOpen((v) => !v);
         }}
-        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/40 dark:text-slate-500 dark:hover:text-sky-400"
+        className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-zinc-400 transition-colors hover:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-blue-500/35 dark:text-zinc-500 dark:hover:text-zinc-300"
       >
         <HelpCircle className="h-3.5 w-3.5" />
       </button>
@@ -90,7 +85,7 @@ export function InfoTip({ text, label = "More information" }: InfoTipProps) {
         <span
           id={id}
           role="tooltip"
-          className={`pointer-events-auto absolute z-50 w-56 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-[11px] leading-relaxed font-normal text-slate-700 shadow-lg shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:shadow-black/40 ${alignClass} ${verticalClass}`}
+          className={`pointer-events-auto absolute z-50 w-52 rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-[11px] leading-snug font-normal text-zinc-700 shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 ${alignClass} ${verticalClass}`}
         >
           {text}
         </span>

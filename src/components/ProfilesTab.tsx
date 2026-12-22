@@ -69,12 +69,12 @@ export function ProfilesTab({
   };
 
   return (
-    <div className="space-y-3 pb-3">
+    <div className="space-y-2">
       <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => setShowNew((v) => !v)}
-          className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-sky-700"
+          className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700"
         >
           <Plus className="h-3.5 w-3.5" />
           New
@@ -82,24 +82,24 @@ export function ProfilesTab({
         <button
           type="button"
           onClick={onImport}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
         >
-          <Upload className="h-3.5 w-3.5" />
-          Import JSON
+          <Upload className="h-3 w-3" />
+          Import
         </button>
         <button
           type="button"
           onClick={onExportAll}
           disabled={profiles.length === 0}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
         >
-          <Download className="h-3.5 w-3.5" />
-          Export All
+          <Download className="h-3 w-3" />
+          Export all
         </button>
       </div>
 
       {showNew && (
-        <div className="flex items-center gap-1.5 rounded-xl border border-sky-500/30 bg-sky-500/5 p-2.5">
+        <div className="flex items-center gap-1.5">
           <input
             type="text"
             autoFocus
@@ -112,14 +112,14 @@ export function ProfilesTab({
                 setNewName("");
               }
             }}
-            placeholder="Save current settings as…"
-            className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950"
+            placeholder="Profile name…"
+            className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900"
           />
           <button
             type="button"
             onClick={submitNew}
             disabled={!newName.trim()}
-            className="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+            className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
             Save
           </button>
@@ -127,21 +127,21 @@ export function ProfilesTab({
       )}
 
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Search ${profiles.length} profiles…`}
-          className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pr-3 pl-8 text-xs outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-900"
+          placeholder="Search…"
+          className="w-full rounded-md border border-zinc-200 bg-white py-1 pr-2.5 pl-8 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-800 dark:bg-zinc-900"
         />
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         {filtered.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
-            No profiles match your search.
-          </div>
+          <p className="py-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+            No matching profiles.
+          </p>
         ) : (
           filtered.map((profile) => {
             const active = profile.id === activeProfileId;
@@ -150,10 +150,10 @@ export function ProfilesTab({
             return (
               <div
                 key={profile.id}
-                className={`rounded-xl border p-3 transition-colors ${
+                className={`rounded-lg border px-2.5 py-2 transition-colors ${
                   active
-                    ? "border-sky-500/45 bg-sky-500/6 dark:border-sky-500/40 dark:bg-sky-500/10"
-                    : "border-slate-200/90 bg-white dark:border-slate-800 dark:bg-slate-900/90"
+                    ? "border-blue-500/45 bg-blue-500/5 dark:border-blue-400/35 dark:bg-blue-500/10"
+                    : "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
                 }`}
               >
                 {editing ? (
@@ -170,13 +170,13 @@ export function ProfilesTab({
                           setEditingName("");
                         }
                       }}
-                      className="min-w-0 flex-1 rounded-md border border-sky-500 bg-white px-2 py-1 text-xs font-medium outline-none dark:bg-slate-950"
+                      className="min-w-0 flex-1 rounded border border-blue-500 bg-white px-2 py-0.5 text-xs outline-none dark:bg-zinc-950"
                     />
                     <button
                       type="button"
                       onClick={submitRename}
                       aria-label="Confirm rename"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-sky-600 text-white hover:bg-sky-700"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded bg-blue-600 text-white hover:bg-blue-700"
                     >
                       <Check className="h-3.5 w-3.5" />
                     </button>
@@ -187,82 +187,79 @@ export function ProfilesTab({
                         setEditingName("");
                       }}
                       aria-label="Cancel rename"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded border border-zinc-200 text-zinc-500 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        <span className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100">
                           {profile.name}
                         </span>
                         {active && (
-                          <span className="shrink-0 rounded-full bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300">
+                          <span className="shrink-0 text-[10px] font-medium text-blue-600 dark:text-blue-400">
                             Active
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="truncate text-[11px] text-zinc-500 dark:text-zinc-400">
                         {summarizeProfileConfig(profile.config)}
                       </p>
                     </div>
 
-                    {!active && (
+                    <div className="flex shrink-0 items-center gap-0.5">
+                      {!active && (
+                        <button
+                          type="button"
+                          onClick={() => onSelect(profile.id)}
+                          className="mr-1 rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-700 hover:border-blue-400 hover:text-blue-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-blue-400 dark:hover:text-blue-300"
+                        >
+                          Load
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => onSelect(profile.id)}
-                        className="shrink-0 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 transition-colors hover:border-sky-400 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-sky-500 dark:hover:text-sky-300"
+                        onClick={() => {
+                          setEditingId(profile.id);
+                          setEditingName(profile.name);
+                        }}
+                        title="Rename"
+                        aria-label={`Rename ${profile.name}`}
+                        className="inline-flex h-6 w-6 items-center justify-center rounded text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                       >
-                        Load
+                        <Pencil className="h-3 w-3" />
                       </button>
-                    )}
-                  </div>
-                )}
-
-                {!editing && (
-                  <div className="mt-2 flex items-center justify-end gap-1 border-t border-slate-100 pt-2 dark:border-slate-800/80">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingId(profile.id);
-                        setEditingName(profile.name);
-                      }}
-                      title="Rename"
-                      className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                    >
-                      <Pencil className="h-3 w-3" />
-                      Rename
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDuplicate(profile.id)}
-                      title="Duplicate"
-                      className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                    >
-                      <Copy className="h-3 w-3" />
-                      Duplicate
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onExportOne(profile.id)}
-                      title="Export JSON"
-                      className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-                    >
-                      <Download className="h-3 w-3" />
-                      Export
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDelete(profile.id)}
-                      title="Delete"
-                      className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-rose-500 hover:bg-rose-500/10 dark:text-rose-400"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                      Delete
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => onDuplicate(profile.id)}
+                        title="Duplicate"
+                        aria-label={`Duplicate ${profile.name}`}
+                        className="inline-flex h-6 w-6 items-center justify-center rounded text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                      >
+                        <Copy className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onExportOne(profile.id)}
+                        title="Export"
+                        aria-label={`Export ${profile.name}`}
+                        className="inline-flex h-6 w-6 items-center justify-center rounded text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                      >
+                        <Download className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete(profile.id)}
+                        title="Delete"
+                        aria-label={`Delete ${profile.name}`}
+                        className="inline-flex h-6 w-6 items-center justify-center rounded text-zinc-400 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

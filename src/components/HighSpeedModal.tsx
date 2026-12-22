@@ -1,5 +1,3 @@
-import { AlertTriangle } from "lucide-react";
-
 interface HighSpeedModalProps {
   open: boolean;
   onCancel: () => void;
@@ -18,51 +16,38 @@ export function HighSpeedModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="hs-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/55 p-4"
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-sm rounded-2xl border border-amber-500/35 bg-white p-4 shadow-2xl dark:bg-slate-900"
+        className="w-full max-w-xs rounded-lg border border-zinc-200 bg-white p-4 shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400">
-            <AlertTriangle className="h-4.5 w-4.5" />
-          </div>
-          <div>
-            <h3
-              id="hs-modal-title"
-              className="text-sm font-semibold text-slate-900 dark:text-slate-100"
-            >
-              Unlock High Speed Mode?
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              Lowering the minimum delay down to{" "}
-              <strong className="font-semibold">1 ms (~1000 CPS)</strong> can
-              saturate the Windows or macOS input queue, freeze games, and make
-              your cursor feel sluggish.
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              Keep your Corner Fail-Safe enabled and press your global stop
-              hotkey if the system slows down.
-            </p>
-          </div>
-        </div>
+        <h3
+          id="hs-modal-title"
+          className="text-sm font-semibold text-zinc-900 dark:text-zinc-100"
+        >
+          Unlock high speed?
+        </h3>
+        <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+          Allows delays down to 1 ms (~1000 CPS), which can make the system
+          sluggish.
+        </p>
 
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="mt-3.5 flex justify-end gap-1.5">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-md border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
+            className="rounded-md bg-amber-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-700"
           >
-            I Understand, Unlock
+            Unlock
           </button>
         </div>
       </div>

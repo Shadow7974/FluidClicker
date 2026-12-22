@@ -2,11 +2,6 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { CursorPoint } from "../types";
 
-/**
- * Transparent fullscreen always-on-top coordinate picker overlay.
- * Uses a non-zero alpha backdrop so macOS guarantees click hit-testing across
- * the entire screen without requiring Screen Recording permission.
- */
 export function PickerOverlay() {
   const [cursor, setCursor] = useState<CursorPoint>({ x: 0, y: 0 });
 
@@ -50,13 +45,13 @@ export function PickerOverlay() {
         e.preventDefault();
         void api.cancelCoordinatePicker();
       }}
-      style={{ backgroundColor: "rgba(15, 23, 42, 0.14)" }}
-      className="fixed inset-0 flex cursor-crosshair items-start justify-center pt-10 select-none"
+      style={{ backgroundColor: "rgba(9, 9, 11, 0.14)" }}
+      className="fixed inset-0 flex cursor-crosshair items-start justify-center pt-8 select-none"
     >
-      <div className="pointer-events-none flex items-center gap-3 rounded-full border border-white/25 bg-slate-900/90 px-4 py-2 text-xs font-medium text-white shadow-2xl backdrop-blur-md">
-        <span>Click anywhere to pick target coordinates — Esc to cancel</span>
-        <span className="tabular-nums rounded-full bg-sky-500/25 px-2 py-0.5 text-[11px] font-semibold text-sky-200">
-          X: {cursor.x}, Y: {cursor.y}
+      <div className="pointer-events-none flex items-center gap-2.5 rounded-full border border-white/20 bg-zinc-900/90 px-3.5 py-1.5 text-xs font-medium text-white shadow-lg">
+        <span>Click to pick · Esc to cancel</span>
+        <span className="tabular-nums text-[11px] text-zinc-300">
+          {cursor.x}, {cursor.y}
         </span>
       </div>
     </div>

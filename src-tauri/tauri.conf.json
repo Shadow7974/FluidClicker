@@ -14,10 +14,10 @@
       {
         "label": "main",
         "title": "FluidClicker",
-        "width": 440,
-        "height": 680,
+        "width": 430,
+        "height": 600,
         "minWidth": 390,
-        "minHeight": 560,
+        "minHeight": 540,
         "resizable": true,
         "alwaysOnTop": true,
         "center": true
@@ -37,7 +37,7 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "shortDescription": "Lightweight offline auto-clicker for Windows and macOS",
+    "shortDescription": "Desktop auto-clicker for Windows and macOS",
     "category": "Utility",
     "macOS": {
       "minimumSystemVersion": "11.0"

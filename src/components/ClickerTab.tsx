@@ -1,13 +1,4 @@
-import {
-  AlertTriangle,
-  Crosshair,
-  Hand,
-  Keyboard,
-  MousePointer,
-  Repeat,
-  Timer,
-  Zap,
-} from "lucide-react";
+import { Crosshair, Plus, Save, Timer } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   cpsToIntervalMs,
@@ -22,26 +13,49 @@ import {
   type IntervalConfig,
   type JitterMode,
   type MouseButton,
+  type Profile,
 } from "../types";
 import { InfoTip } from "./InfoTip";
 
 interface ClickerTabProps {
   config: ClickerConfig;
   settings: AppSettings;
+  profiles: Profile[];
+  activeProfileId: string | null;
+  isDirty: boolean;
+  onSelectProfile: (id: string) => void;
+  onSaveProfile: () => void;
+  onCreateProfile: (name: string) => void;
   onChange: (next: ClickerConfig) => void;
   onPickLocation: () => void;
   onCaptureCursorNow: () => void;
 }
 
-const CPS_QUICK_CHIPS = [5, 10, 15, 25, 50, 100];
+const CPS_PRESETS = [10, 15, 25, 50, 100];
+const MOUSE_BUTTONS: { id: MouseButton; label: string }[] = [
+  { id: "left", label: "Left" },
+  { id: "right", label: "Right" },
+  { id: "middle", label: "Middle" },
+];
+
+const inputClass =
+  "tabular-nums rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-xs font-medium text-zinc-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:bg-zinc-950";
 
 export function ClickerTab({
   config,
   settings,
+  profiles,
+  activeProfileId,
+  isDirty,
+  onSelectProfile,
+  onSaveProfile,
+  onCreateProfile,
   onChange,
   onPickLocation,
   onCaptureCursorNow,
 }: ClickerTabProps) {
+  const [creatingProfile, setCreatingProfile] = useState(false);
+  const [newProfileName, setNewProfileName] = useState("");
   const [recordingKey, setRecordingKey] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -78,6 +92,14 @@ export function ClickerTab({
       if (timerRef.current !== null) window.clearInterval(timerRef.current);
     };
   }, []);
+
+  const submitNewProfile = () => {
+    const trimmed = newProfileName.trim();
+    if (!trimmed) return;
+    onCreateProfile(trimmed);
+    setNewProfileName("");
+    setCreatingProfile(false);
+  };
 
   const startCaptureCountdown = () => {
     if (timerRef.current !== null) {
@@ -158,599 +180,627 @@ export function ClickerTab({
         totalIntervalMs < Math.ceil(1000 / maxCps)));
 
   return (
-    <div className="space-y-3 pb-3">
-      {/* 1. Speed & Timing */}
-      <section className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <Timer className="h-3.5 w-3.5 text-sky-500" />
-            <h2 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-              Speed &amp; Timing
-            </h2>
-            <InfoTip text="Switch between exact delay (h/m/s/ms) and target clicks per second. Both stay in sync." />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              Cap: {maxCps} CPS
-              <InfoTip text="Default cap is 100 CPS for stability. Very high speeds (down to 1 ms) can saturate OS input queues." />
+    <div className="space-y-2">
+      {/* Inline Profile Row */}
+      {creatingProfile ? (
+        <div className="flex items-center gap-1.5">
+          <input
+            type="text"
+            autoFocus
+            value={newProfileName}
+            onChange={(e) => setNewProfileName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") submitNewProfile();
+              if (e.key === "Escape") {
+                setCreatingProfile(false);
+                setNewProfileName("");
+              }
+            }}
+            placeholder="Profile name…"
+            className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-900"
+          />
+          <button
+            type="button"
+            onClick={submitNewProfile}
+            disabled={!newProfileName.trim()}
+            className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            Create
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setCreatingProfile(false);
+              setNewProfileName("");
+            }}
+            className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-1.5">
+          <select
+            aria-label="Profile"
+            value={activeProfileId ?? ""}
+            onChange={(e) => onSelectProfile(e.target.value)}
+            className="min-w-0 flex-1 truncate rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+          >
+            {profiles.length === 0 && <option value="">No profiles</option>}
+            {profiles.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+                {isDirty && p.id === activeProfileId ? " •" : ""}
+              </option>
+            ))}
+          </select>
+
+          {isDirty && activeProfileId && (
+            <button
+              type="button"
+              onClick={onSaveProfile}
+              title="Save profile"
+              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-blue-600 px-2 text-[11px] font-medium text-white hover:bg-blue-700"
+            >
+              <Save className="h-3 w-3" />
+              Save
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setCreatingProfile(true)}
+            title="New profile"
+            aria-label="New profile"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* 1. Speed */}
+      <section className="rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              Speed
             </span>
+            <span
+              className={`tabular-nums text-[10px] font-medium ${
+                exceedsCap || settings.high_speed_unlocked
+                  ? "text-amber-600 dark:text-amber-400"
+                  : "text-zinc-400 dark:text-zinc-500"
+              }`}
+            >
+              max {maxCps}
+            </span>
+          </div>
+
+          <div className="flex rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800">
+            {(["interval", "cps"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                disabled={holdMode}
+                onClick={() => switchSpeedMode(m)}
+                className={`rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors disabled:opacity-50 ${
+                  config.speed_mode === m
+                    ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                    : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                }`}
+              >
+                {m === "interval" ? "Interval" : "CPS"}
+              </button>
+            ))}
           </div>
         </div>
 
-        {holdMode ? (
-          <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-500 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-400">
-            Interval and jitter are paused while{" "}
-            <strong className="font-semibold text-slate-700 dark:text-slate-200">
-              Hold
-            </strong>{" "}
-            mode is active — the button/key stays continuously pressed until
-            stopped.
-          </p>
-        ) : (
-          <>
-            <div className="mb-3 grid grid-cols-2 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
-              {(["interval", "cps"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => switchSpeedMode(m)}
-                  className={`rounded-md py-1 text-[11px] font-semibold transition-all ${
-                    config.speed_mode === m
-                      ? "bg-white text-slate-900 shadow-2xs dark:bg-slate-950 dark:text-slate-100"
-                      : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
-                  }`}
+        <div
+          className={
+            holdMode ? "pointer-events-none select-none opacity-45" : ""
+          }
+        >
+          {config.speed_mode === "interval" ? (
+            <div className="grid grid-cols-4 gap-1.5">
+              {(
+                [
+                  ["hours", "h", 99],
+                  ["minutes", "m", 59],
+                  ["seconds", "s", 59],
+                  ["ms", "ms", 999],
+                ] as const
+              ).map(([field, unit, max]) => (
+                <label
+                  key={field}
+                  className="flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-1 focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-950"
                 >
-                  {m === "interval" ? "Interval" : "CPS"}
-                </button>
-              ))}
-            </div>
-
-            {config.speed_mode === "interval" ? (
-              <div className="grid grid-cols-4 gap-2">
-                {(
-                  [
-                    ["hours", "Hours", 99],
-                    ["minutes", "Mins", 59],
-                    ["seconds", "Secs", 59],
-                    ["ms", "ms", 999],
-                  ] as const
-                ).map(([field, label, max]) => (
-                  <label key={field} className="block">
-                    <span className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      {label}
-                    </span>
-                    <input
-                      type="number"
-                      min={0}
-                      max={max}
-                      value={config.interval[field]}
-                      onChange={(e) => updateIntervalField(field, e.target.value)}
-                      className="tabular-nums w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-medium text-slate-900 outline-none focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                    />
-                  </label>
-                ))}
-              </div>
-            ) : (
-              <div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    min={0.1}
-                    max={maxCps}
-                    step={0.5}
-                    value={config.cps}
-                    onChange={(e) => updateCps(parseFloat(e.target.value))}
-                    className="tabular-nums w-28 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-sm font-semibold text-slate-900 outline-none focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                  />
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    clicks/sec (≈{" "}
-                    <span className="tabular-nums font-medium text-slate-700 dark:text-slate-200">
-                      {cpsToIntervalMs(config.cps, maxCps)} ms
-                    </span>
-                    )
-                  </span>
-                </div>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {CPS_QUICK_CHIPS.filter((c) => c <= maxCps).map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() => updateCps(chip)}
-                      className={`tabular-nums rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
-                        Math.abs(config.cps - chip) < 0.01
-                          ? "border-sky-500/40 bg-sky-500/12 text-sky-700 dark:text-sky-300"
-                          : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400 dark:hover:bg-slate-800"
-                      }`}
-                    >
-                      {chip}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {(settings.high_speed_unlocked || exceedsCap) && (
-              <div className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-800 dark:text-amber-300">
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>
-                  {exceedsCap
-                    ? `Target exceeds your active cap (${maxCps} CPS) and will be clamped safely at runtime.`
-                    : `High Speed unlocked (up to ${maxCps} CPS / 1 ms min). Extreme rates may slow OS cursor responsiveness.`}
-                </span>
-              </div>
-            )}
-
-            {/* Random Jitter */}
-            <div className="mt-3 border-t border-slate-100 pt-2.5 dark:border-slate-800">
-              <div className="mb-1.5 flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <Zap className="h-3 w-3 text-slate-400" />
-                  <span className="text-[11px] font-medium text-slate-700 dark:text-slate-300">
-                    Random Jitter
-                  </span>
-                  <InfoTip text="Adds small random variation to each delay so clicks feel less robotic. Clamped to your Max CPS limit." />
-                </div>
-                <div className="flex rounded-md bg-slate-100 p-0.5 dark:bg-slate-800">
-                  {(
-                    [
-                      ["off", "Off"],
-                      ["symmetric", "± ms"],
-                      ["range", "Range"],
-                    ] as [JitterMode, string][]
-                  ).map(([mode, label]) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() =>
-                        onChange({
-                          ...config,
-                          jitter: { ...config.jitter, mode },
-                        })
-                      }
-                      className={`rounded px-2 py-0.5 text-[10px] font-semibold transition-colors ${
-                        config.jitter.mode === mode
-                          ? "bg-white text-slate-900 shadow-2xs dark:bg-slate-950 dark:text-slate-100"
-                          : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {config.jitter.mode === "symmetric" && (
-                <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
-                  <span>±</span>
                   <input
                     type="number"
                     min={0}
-                    max={60000}
-                    value={config.jitter.plus_minus_ms}
-                    onChange={(e) =>
-                      onChange({
-                        ...config,
-                        jitter: {
-                          ...config.jitter,
-                          plus_minus_ms: Math.max(
-                            0,
-                            Math.floor(Number(e.target.value) || 0),
-                          ),
-                        },
-                      })
-                    }
-                    className="tabular-nums w-24 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    max={max}
+                    value={config.interval[field]}
+                    onChange={(e) => updateIntervalField(field, e.target.value)}
+                    className="tabular-nums min-w-0 flex-1 bg-transparent text-xs font-medium text-zinc-900 outline-none dark:text-zinc-100"
                   />
-                  <span>ms variation around base delay</span>
-                </div>
-              )}
-
-              {config.jitter.mode === "range" && (
-                <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
-                  <input
-                    type="number"
-                    min={1}
-                    max={3600000}
-                    value={config.jitter.min_ms}
-                    onChange={(e) =>
-                      onChange({
-                        ...config,
-                        jitter: {
-                          ...config.jitter,
-                          min_ms: Math.max(
-                            1,
-                            Math.floor(Number(e.target.value) || 1),
-                          ),
-                        },
-                      })
-                    }
-                    className="tabular-nums w-24 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                  />
-                  <span>to</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={3600000}
-                    value={config.jitter.max_ms}
-                    onChange={(e) =>
-                      onChange({
-                        ...config,
-                        jitter: {
-                          ...config.jitter,
-                          max_ms: Math.max(
-                            1,
-                            Math.floor(Number(e.target.value) || 1),
-                          ),
-                        },
-                      })
-                    }
-                    className="tabular-nums w-24 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                  />
-                  <span>ms</span>
-                </div>
-              )}
+                  <span className="shrink-0 text-[10px] font-medium text-zinc-400 dark:text-zinc-500">
+                    {unit}
+                  </span>
+                </label>
+              ))}
             </div>
-          </>
-        )}
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="number"
+                  min={0.1}
+                  max={maxCps}
+                  step={0.5}
+                  value={config.cps}
+                  onChange={(e) => updateCps(parseFloat(e.target.value))}
+                  className={`${inputClass} w-16`}
+                />
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  CPS{" "}
+                  <span className="tabular-nums text-zinc-400 dark:text-zinc-500">
+                    ({cpsToIntervalMs(config.cps, maxCps)} ms)
+                  </span>
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1">
+                {CPS_PRESETS.filter((c) => c <= maxCps).map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => updateCps(preset)}
+                    className={`tabular-nums rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
+                      Math.abs(config.cps - preset) < 0.01
+                        ? "border-blue-500/45 bg-blue-500/10 text-blue-700 dark:border-blue-400/40 dark:text-blue-300"
+                        : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {exceedsCap && (
+            <p className="mt-1.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+              Clamped to {maxCps} CPS.
+            </p>
+          )}
+
+          {/* Jitter row */}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-zinc-100 pt-2 dark:border-zinc-800">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+                Jitter
+              </span>
+              <InfoTip text="Randomizes each delay within your CPS limit." />
+              <div className="ml-1 flex rounded bg-zinc-100 p-0.5 dark:bg-zinc-800">
+                {(
+                  [
+                    ["off", "Off"],
+                    ["symmetric", "± ms"],
+                    ["range", "Range"],
+                  ] as [JitterMode, string][]
+                ).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        ...config,
+                        jitter: { ...config.jitter, mode },
+                      })
+                    }
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
+                      config.jitter.mode === mode
+                        ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                        : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {config.jitter.mode === "symmetric" && (
+              <div className="flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                <span>±</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={60000}
+                  value={config.jitter.plus_minus_ms}
+                  onChange={(e) =>
+                    onChange({
+                      ...config,
+                      jitter: {
+                        ...config.jitter,
+                        plus_minus_ms: Math.max(
+                          0,
+                          Math.floor(Number(e.target.value) || 0),
+                        ),
+                      },
+                    })
+                  }
+                  className={`${inputClass} w-14 py-0.5 text-[11px]`}
+                />
+                <span>ms</span>
+              </div>
+            )}
+
+            {config.jitter.mode === "range" && (
+              <div className="flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                <input
+                  type="number"
+                  min={1}
+                  max={3600000}
+                  value={config.jitter.min_ms}
+                  onChange={(e) =>
+                    onChange({
+                      ...config,
+                      jitter: {
+                        ...config.jitter,
+                        min_ms: Math.max(
+                          1,
+                          Math.floor(Number(e.target.value) || 1),
+                        ),
+                      },
+                    })
+                  }
+                  className={`${inputClass} w-14 py-0.5 text-[11px]`}
+                />
+                <span>–</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={3600000}
+                  value={config.jitter.max_ms}
+                  onChange={(e) =>
+                    onChange({
+                      ...config,
+                      jitter: {
+                        ...config.jitter,
+                        max_ms: Math.max(
+                          1,
+                          Math.floor(Number(e.target.value) || 1),
+                        ),
+                      },
+                    })
+                  }
+                  className={`${inputClass} w-14 py-0.5 text-[11px]`}
+                />
+                <span>ms</span>
+              </div>
+            )}
+          </div>
+        </div>
       </section>
 
       {/* 2. Action */}
-      <section className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-2.5 flex items-center gap-1.5">
-          {config.action.kind === "key_press" ? (
-            <Keyboard className="h-3.5 w-3.5 text-sky-500" />
-          ) : config.action.kind === "mouse_hold" ? (
-            <Hand className="h-3.5 w-3.5 text-sky-500" />
-          ) : (
-            <MousePointer className="h-3.5 w-3.5 text-sky-500" />
-          )}
-          <h2 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+      <section className="rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
             Action
-          </h2>
-          <InfoTip text="Holds the button/key down continuously until stopped. Automatically released on stop or exit." />
-        </div>
-
-        <div className="mb-3 grid grid-cols-3 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
-          {(
-            [
-              ["mouse_click", "Mouse Click"],
-              ["mouse_hold", "Mouse Hold"],
-              ["key_press", "Key Press"],
-            ] as const
-          ).map(([kind, label]) => (
-            <button
-              key={kind}
-              type="button"
-              onClick={() =>
-                onChange({
-                  ...config,
-                  action: { ...config.action, kind },
-                })
-              }
-              className={`rounded-md py-1 text-[11px] font-semibold transition-all ${
-                config.action.kind === kind
-                  ? "bg-white text-slate-900 shadow-2xs dark:bg-slate-950 dark:text-slate-100"
-                  : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {config.action.kind !== "key_press" ? (
-          <div className="grid grid-cols-2 gap-2.5">
-            <label className="block">
-              <span className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Button
-              </span>
-              <select
-                value={config.action.button}
-                onChange={(e) =>
-                  onChange({
-                    ...config,
-                    action: {
-                      ...config.action,
-                      button: e.target.value as MouseButton,
-                    },
-                  })
-                }
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-              >
-                <option value="left">Left</option>
-                <option value="right">Right</option>
-                <option value="middle">Middle</option>
-              </select>
-            </label>
-
-            {config.action.kind === "mouse_click" ? (
-              <div>
-                <span className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Click Type
-                </span>
-                <div className="grid grid-cols-2 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
-                  {(["single", "double"] as const).map((ct) => (
-                    <button
-                      key={ct}
-                      type="button"
-                      onClick={() =>
-                        onChange({
-                          ...config,
-                          action: { ...config.action, click_type: ct },
-                        })
-                      }
-                      className={`rounded-md py-1 text-[11px] font-semibold capitalize transition-colors ${
-                        config.action.click_type === ct
-                          ? "bg-white text-slate-900 shadow-2xs dark:bg-slate-950 dark:text-slate-100"
-                          : "text-slate-500 dark:text-slate-400"
-                      }`}
-                    >
-                      {ct}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-end">
-                <p className="text-[11px] leading-snug text-slate-500 dark:text-slate-400">
-                  Releases automatically on Stop, fail-safe, or exit.
-                </p>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <span className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Key
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setRecordingKey((v) => !v)}
-                  className={`w-full rounded-lg border px-2.5 py-1.5 text-center text-xs font-semibold transition-all ${
-                    recordingKey
-                      ? "border-sky-500 bg-sky-500/12 text-sky-700 ring-2 ring-sky-500/25 dark:text-sky-300"
-                      : "border-slate-200 bg-slate-50 text-slate-900 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                  }`}
-                >
-                  {recordingKey
-                    ? "Press any key… (Esc cancel)"
-                    : config.action.key_label || "Click to record"}
-                </button>
-              </div>
-
-              <div>
-                <span className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Key Mode
-                </span>
-                <div className="grid grid-cols-2 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
-                  {(["tap", "hold"] as const).map((km) => (
-                    <button
-                      key={km}
-                      type="button"
-                      onClick={() =>
-                        onChange({
-                          ...config,
-                          action: { ...config.action, key_mode: km },
-                        })
-                      }
-                      className={`rounded-md py-1 text-[11px] font-semibold capitalize transition-colors ${
-                        config.action.key_mode === km
-                          ? "bg-white text-slate-900 shadow-2xs dark:bg-slate-950 dark:text-slate-100"
-                          : "text-slate-500 dark:text-slate-400"
-                      }`}
-                    >
-                      {km}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {config.action.key_mode === "tap" && (
-              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-medium text-slate-700 dark:text-slate-300">
-                    Tap Duration
-                  </span>
-                  <InfoTip text="How long the key stays pressed per tap. 20–40 ms helps games like Roblox reliably register input." />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="number"
-                    min={1}
-                    max={5000}
-                    value={config.action.key_tap_duration_ms}
-                    onChange={(e) =>
-                      onChange({
-                        ...config,
-                        action: {
-                          ...config.action,
-                          key_tap_duration_ms: Math.max(
-                            1,
-                            Math.min(
-                              5000,
-                              Math.floor(Number(e.target.value) || 1),
-                            ),
-                          ),
-                        },
-                      })
-                    }
-                    className="tabular-nums w-20 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-right text-xs font-medium text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                  />
-                  <span>ms</span>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* 3. Target Location */}
-      <section className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-2.5 flex items-center gap-1.5">
-          <Crosshair className="h-3.5 w-3.5 text-sky-500" />
-          <h2 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-            Target Location
-          </h2>
-          <InfoTip text="Click where your cursor is, or lock to fixed X/Y coordinates. Use 'Capture in 3s' for fullscreen games." />
-        </div>
-
-        <div className="grid grid-cols-2 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
-          {(
-            [
-              ["cursor", "Current Cursor"],
-              ["fixed", "Fixed (X, Y)"],
-            ] as const
-          ).map(([mode, label]) => (
-            <button
-              key={mode}
-              type="button"
-              onClick={() =>
-                onChange({
-                  ...config,
-                  target: { ...config.target, mode },
-                })
-              }
-              className={`rounded-md py-1 text-[11px] font-semibold transition-all ${
-                config.target.mode === mode
-                  ? "bg-white text-slate-900 shadow-2xs dark:bg-slate-950 dark:text-slate-100"
-                  : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {config.target.mode === "fixed" && (
-          <div className="mt-2.5 space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <label className="flex items-center gap-1.5">
-                <span className="w-4 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  X
-                </span>
-                <input
-                  type="number"
-                  value={config.target.x}
-                  onChange={(e) =>
-                    onChange({
-                      ...config,
-                      target: {
-                        ...config.target,
-                        x: Math.round(Number(e.target.value) || 0),
-                      },
-                    })
-                  }
-                  className="tabular-nums w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </label>
-              <label className="flex items-center gap-1.5">
-                <span className="w-4 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  Y
-                </span>
-                <input
-                  type="number"
-                  value={config.target.y}
-                  onChange={(e) =>
-                    onChange({
-                      ...config,
-                      target: {
-                        ...config.target,
-                        y: Math.round(Number(e.target.value) || 0),
-                      },
-                    })
-                  }
-                  className="tabular-nums w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-                />
-              </label>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
+          </span>
+          <div className="flex rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800">
+            {(
+              [
+                ["mouse_click", "Click"],
+                ["mouse_hold", "Hold"],
+                ["key_press", "Key"],
+              ] as const
+            ).map(([kind, label]) => (
               <button
+                key={kind}
                 type="button"
-                onClick={onPickLocation}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-sky-700 transition-colors hover:bg-sky-500/20 dark:text-sky-300"
-              >
-                <Crosshair className="h-3.5 w-3.5" />
-                Pick
-              </button>
-              <button
-                type="button"
-                onClick={startCaptureCountdown}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
-                  countdown !== null
-                    ? "border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300"
-                    : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800"
-                }`}
-              >
-                <Timer className="h-3.5 w-3.5" />
-                {countdown !== null
-                  ? `Cancel (${countdown}s…)`
-                  : "Capture in 3s"}
-              </button>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* 4. Repeat & Limits */}
-      <section className="rounded-xl border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900/90">
-        <div className="mb-2.5 flex items-center gap-1.5">
-          <Repeat className="h-3.5 w-3.5 text-sky-500" />
-          <h2 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-            Repeat &amp; Limits
-          </h2>
-          <InfoTip text="Run indefinitely, stop after an exact number of actions, or stop automatically when the timer ends." />
-        </div>
-
-        <div className="grid grid-cols-3 rounded-lg bg-slate-100 p-0.5 dark:bg-slate-800">
-          {(
-            [
-              ["infinite", "Until stopped"],
-              ["count", "Repeat N"],
-              ["duration", "Duration"],
-            ] as const
-          ).map(([mode, label]) => {
-            const disabled = holdMode && mode === "count";
-            return (
-              <button
-                key={mode}
-                type="button"
-                disabled={disabled}
-                title={
-                  disabled
-                    ? "Repeat count is unavailable in continuous Hold mode"
-                    : undefined
-                }
                 onClick={() =>
                   onChange({
                     ...config,
-                    repeat: { ...config.repeat, mode },
+                    action: { ...config.action, kind },
                   })
                 }
-                className={`rounded-md py-1 text-[11px] font-semibold transition-all disabled:opacity-40 ${
-                  config.repeat.mode === mode && !disabled
-                    ? "bg-white text-slate-900 shadow-2xs dark:bg-slate-950 dark:text-slate-100"
-                    : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                className={`rounded px-3 py-0.5 text-[11px] font-medium transition-colors ${
+                  config.action.kind === kind
+                    ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                    : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
                 }`}
               >
                 {label}
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
 
-        {holdMode && (
-          <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-            In Hold mode, click count is disabled — use Until stopped or
-            Duration.
-          </p>
+        {config.action.kind === "mouse_click" && (
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-1 rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800">
+              {MOUSE_BUTTONS.map((btn) => (
+                <button
+                  key={btn.id}
+                  type="button"
+                  onClick={() =>
+                    onChange({
+                      ...config,
+                      action: { ...config.action, button: btn.id },
+                    })
+                  }
+                  className={`flex-1 rounded py-1 text-[11px] font-medium transition-colors ${
+                    config.action.button === btn.id
+                      ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                      : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
+                  }`}
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex shrink-0 rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800">
+              {(["single", "double"] as const).map((ct) => (
+                <button
+                  key={ct}
+                  type="button"
+                  onClick={() =>
+                    onChange({
+                      ...config,
+                      action: { ...config.action, click_type: ct },
+                    })
+                  }
+                  className={`rounded px-2.5 py-1 text-[11px] font-medium capitalize transition-colors ${
+                    config.action.click_type === ct
+                      ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                      : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
+                  }`}
+                >
+                  {ct}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
 
+        {config.action.kind === "mouse_hold" && (
+          <div className="flex rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800">
+            {MOUSE_BUTTONS.map((btn) => (
+              <button
+                key={btn.id}
+                type="button"
+                onClick={() =>
+                  onChange({
+                    ...config,
+                    action: { ...config.action, button: btn.id },
+                  })
+                }
+                className={`flex-1 rounded py-1 text-[11px] font-medium transition-colors ${
+                  config.action.button === btn.id
+                    ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                    : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
+                }`}
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {config.action.kind === "key_press" && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setRecordingKey((v) => !v)}
+              className={`min-w-0 flex-1 truncate rounded-md border px-2.5 py-1 text-center text-xs font-medium transition-colors ${
+                recordingKey
+                  ? "border-blue-500 bg-blue-500/10 text-blue-700 ring-2 ring-blue-500/20 dark:text-blue-300"
+                  : "border-zinc-200 bg-zinc-50 text-zinc-900 hover:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              }`}
+            >
+              {recordingKey
+                ? "Press key… (Esc)"
+                : config.action.key_label || "Set key"}
+            </button>
+
+            <div className="flex shrink-0 rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800">
+              {(["tap", "hold"] as const).map((km) => (
+                <button
+                  key={km}
+                  type="button"
+                  onClick={() =>
+                    onChange({
+                      ...config,
+                      action: { ...config.action, key_mode: km },
+                    })
+                  }
+                  className={`rounded px-2.5 py-1 text-[11px] font-medium capitalize transition-colors ${
+                    config.action.key_mode === km
+                      ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                      : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400"
+                  }`}
+                >
+                  {km}
+                </button>
+              ))}
+            </div>
+
+            {config.action.key_mode === "tap" && (
+              <div className="flex shrink-0 items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                <input
+                  type="number"
+                  min={1}
+                  max={5000}
+                  aria-label="Key tap duration in milliseconds"
+                  value={config.action.key_tap_duration_ms}
+                  onChange={(e) =>
+                    onChange({
+                      ...config,
+                      action: {
+                        ...config.action,
+                        key_tap_duration_ms: Math.max(
+                          1,
+                          Math.min(
+                            5000,
+                            Math.floor(Number(e.target.value) || 1),
+                          ),
+                        ),
+                      },
+                    })
+                  }
+                  className={`${inputClass} w-14 text-right`}
+                />
+                <span>ms</span>
+                <InfoTip text="Hold time per key tap (20–40 ms works best in Roblox)." />
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* 3. Target */}
+      <section className="rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+            Target
+          </span>
+          <div className="flex rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800">
+            {(
+              [
+                ["cursor", "Cursor"],
+                ["fixed", "Fixed"],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() =>
+                  onChange({
+                    ...config,
+                    target: { ...config.target, mode },
+                  })
+                }
+                className={`rounded px-3 py-0.5 text-[11px] font-medium transition-colors ${
+                  config.target.mode === mode
+                    ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                    : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {config.target.mode === "fixed" && (
+          <div className="mt-2 flex items-center gap-1.5">
+            <label className="flex min-w-0 flex-1 items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-1 focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-950">
+              <span className="text-[10px] font-medium text-zinc-400">X</span>
+              <input
+                type="number"
+                value={config.target.x}
+                onChange={(e) =>
+                  onChange({
+                    ...config,
+                    target: {
+                      ...config.target,
+                      x: Math.round(Number(e.target.value) || 0),
+                    },
+                  })
+                }
+                className="tabular-nums min-w-0 flex-1 bg-transparent text-xs font-medium text-zinc-900 outline-none dark:text-zinc-100"
+              />
+            </label>
+
+            <label className="flex min-w-0 flex-1 items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-1 focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-950">
+              <span className="text-[10px] font-medium text-zinc-400">Y</span>
+              <input
+                type="number"
+                value={config.target.y}
+                onChange={(e) =>
+                  onChange({
+                    ...config,
+                    target: {
+                      ...config.target,
+                      y: Math.round(Number(e.target.value) || 0),
+                    },
+                  })
+                }
+                className="tabular-nums min-w-0 flex-1 bg-transparent text-xs font-medium text-zinc-900 outline-none dark:text-zinc-100"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={onPickLocation}
+              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              <Crosshair className="h-3 w-3" />
+              Pick
+            </button>
+
+            <button
+              type="button"
+              onClick={startCaptureCountdown}
+              title="Capture cursor position in 3 seconds"
+              className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors ${
+                countdown !== null
+                  ? "border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300"
+                  : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              }`}
+            >
+              <Timer className="h-3 w-3" />
+              {countdown !== null ? `Cancel (${countdown}s)` : "3s"}
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* 4. Repeat */}
+      <section className="rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+            Repeat
+          </span>
+          <div className="flex rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800">
+            {(
+              [
+                ["infinite", "Until stopped"],
+                ["count", "Count"],
+                ["duration", "Timer"],
+              ] as const
+            ).map(([mode, label]) => {
+              const disabled = holdMode && mode === "count";
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() =>
+                    onChange({
+                      ...config,
+                      repeat: { ...config.repeat, mode },
+                    })
+                  }
+                  className={`rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors disabled:opacity-40 ${
+                    config.repeat.mode === mode && !disabled
+                      ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
+                      : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {!holdMode && config.repeat.mode === "count" && (
-          <div className="mt-2.5 flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
-            <span>Stop after</span>
+          <div className="mt-2 flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
             <input
               type="number"
               min={1}
@@ -765,25 +815,25 @@ export function ClickerTab({
                   },
                 })
               }
-              className="tabular-nums w-28 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className={`${inputClass} w-24`}
             />
-            <span>actions</span>
+            <span>times</span>
           </div>
         )}
 
         {config.repeat.mode === "duration" && (
-          <div className="mt-2.5 grid grid-cols-3 gap-2">
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
             {(
               [
-                ["hours", "Hours", 99],
-                ["minutes", "Mins", 59],
-                ["seconds", "Secs", 59],
+                ["hours", "h", 99],
+                ["minutes", "m", 59],
+                ["seconds", "s", 59],
               ] as const
-            ).map(([field, label, max]) => (
-              <label key={field} className="block">
-                <span className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  {label}
-                </span>
+            ).map(([field, unit, max]) => (
+              <label
+                key={field}
+                className="flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 focus-within:border-blue-500 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-950"
+              >
                 <input
                   type="number"
                   min={0}
@@ -802,8 +852,11 @@ export function ClickerTab({
                       },
                     });
                   }}
-                  className="tabular-nums w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-900 outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                  className="tabular-nums min-w-0 flex-1 bg-transparent text-xs font-medium text-zinc-900 outline-none dark:text-zinc-100"
                 />
+                <span className="shrink-0 text-[10px] font-medium text-zinc-400 dark:text-zinc-500">
+                  {unit}
+                </span>
               </label>
             ))}
           </div>
