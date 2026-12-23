@@ -29,6 +29,7 @@ pub struct BootstrapState {
     pub status: EngineStatusPayload,
     pub permissions: PermissionStatus,
     pub hotkey_error: Option<String>,
+    pub window_visible: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -62,11 +63,15 @@ pub fn get_bootstrap_state(state: State<'_, AppState>) -> BootstrapState {
     let status = state.engine.status();
     let permissions = state.backend.permission_status();
     let hotkey_error = state.last_hotkey_error.lock().unwrap().clone();
+    let window_visible = state
+        .window_visible
+        .load(std::sync::atomic::Ordering::SeqCst);
     BootstrapState {
         store,
         status,
         permissions,
         hotkey_error,
+        window_visible,
     }
 }
 
@@ -94,12 +99,21 @@ pub fn update_settings(
     sanitize_settings(&mut settings);
     let always_on_top = settings.always_on_top;
 
-    let snapshot = {
+    let (snapshot, mode_changed, fluid_disabled) = {
         let mut store = state.store.lock().unwrap();
+        let mode_changed = store.settings.hotkey_mode != settings.hotkey_mode;
+        let fluid_disabled =
+            store.settings.fluid_effect_enabled && !settings.fluid_effect_enabled;
         settings.hotkey = store.settings.hotkey.clone();
         store.settings = settings;
-        store.clone()
+        (store.clone(), mode_changed, fluid_disabled)
     };
+    if mode_changed {
+        hotkeys::reset_hotkey_press_state(&state);
+    }
+    if fluid_disabled {
+        state.shake_detector.lock().unwrap().reset();
+    }
     persist(&state, &snapshot)?;
 
     if let Some(win) = app.get_webview_window("main") {
@@ -486,19 +500,21 @@ pub fn confirm_picked_location(app: AppHandle, state: State<'_, AppState>) -> Re
     if let Some(main) = app.get_webview_window("main") {
         let _ = main.show();
         let _ = main.set_focus();
+        state.set_window_visible(&app, true);
     }
 
     Ok(pt)
 }
 
 #[tauri::command]
-pub fn cancel_coordinate_picker(app: AppHandle) {
+pub fn cancel_coordinate_picker(app: AppHandle, state: State<'_, AppState>) {
     if let Some(picker) = app.get_webview_window(PICKER_WINDOW_LABEL) {
         let _ = picker.close();
     }
     if let Some(main) = app.get_webview_window("main") {
         let _ = main.show();
         let _ = main.set_focus();
+        state.set_window_visible(&app, true);
     }
 }
 

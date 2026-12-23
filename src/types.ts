@@ -82,6 +82,7 @@ export interface AppSettings {
   fail_safe_tolerance_px: number;
   custom_max_cps: number;
   high_speed_unlocked: boolean;
+  fluid_effect_enabled: boolean;
 }
 
 export interface Profile {
@@ -123,6 +124,16 @@ export interface BootstrapState {
   status: EngineStatusPayload;
   permissions: PermissionStatus;
   hotkey_error: string | null;
+  window_visible: boolean;
+}
+
+export interface WindowShakePayload {
+  direction: number;
+  intensity: number;
+}
+
+export interface WindowVisibilityPayload {
+  visible: boolean;
 }
 
 export interface ImportReport {
@@ -194,6 +205,7 @@ export function formatHotkey(shortcut: string, platform: string): string {
       .map((part) => {
         switch (part) {
           case "CommandOrControl":
+          case "Command":
           case "Super":
           case "Meta":
           case "Cmd":
@@ -217,9 +229,12 @@ export function formatHotkey(shortcut: string, platform: string): string {
       switch (part) {
         case "CommandOrControl":
         case "Control":
+        case "Ctrl":
           return "Ctrl";
+        case "Command":
         case "Super":
         case "Meta":
+        case "Cmd":
           return "Win";
         default:
           return prettyKeyToken(part);
@@ -269,7 +284,10 @@ export function formatKeyLabel(code: string): string {
   return map[code] ?? code;
 }
 
-export function keyboardEventToShortcut(e: KeyboardEvent): string | null {
+export function keyboardEventToShortcut(
+  e: KeyboardEvent,
+  platform?: string,
+): string | null {
   const modifierCodes = new Set([
     "ShiftLeft",
     "ShiftRight",
@@ -283,7 +301,8 @@ export function keyboardEventToShortcut(e: KeyboardEvent): string | null {
   if (modifierCodes.has(e.code)) return null;
 
   const mods: string[] = [];
-  if (e.metaKey || e.ctrlKey) mods.push("CommandOrControl");
+  if (e.ctrlKey) mods.push("Control");
+  if (e.metaKey) mods.push(platform === "macos" ? "Command" : "Super");
   if (e.altKey) mods.push("Alt");
   if (e.shiftKey) mods.push("Shift");
 

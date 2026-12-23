@@ -4,7 +4,7 @@ import {
   RefreshCw,
   RotateCcw,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   formatHotkey,
   keyboardEventToShortcut,
@@ -50,8 +50,22 @@ export function SettingsTab({
 }: SettingsTabProps) {
   const [recordingHotkey, setRecordingHotkey] = useState(false);
   const [showHighSpeedModal, setShowHighSpeedModal] = useState(false);
+  const recordingRef = useRef(false);
+  const resumeRef = useRef(onResumeHotkey);
+  resumeRef.current = onResumeHotkey;
 
   const maxCapCeiling = settings.high_speed_unlocked ? 1000 : 100;
+
+  // If the user leaves Settings while recording a shortcut, resume the hotkey so
+  // it never stays paused in the Rust backend.
+  useEffect(() => {
+    return () => {
+      if (recordingRef.current) {
+        recordingRef.current = false;
+        void resumeRef.current();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!recordingHotkey) return;
@@ -59,24 +73,28 @@ export function SettingsTab({
       e.preventDefault();
       e.stopPropagation();
       if (e.code === "Escape") {
+        recordingRef.current = false;
         setRecordingHotkey(false);
         void onResumeHotkey();
         return;
       }
-      const shortcut = keyboardEventToShortcut(e);
+      const shortcut = keyboardEventToShortcut(e, permissions.platform);
       if (!shortcut) return;
+      recordingRef.current = false;
       setRecordingHotkey(false);
       void onSetHotkey(shortcut);
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [recordingHotkey, onSetHotkey, onResumeHotkey]);
+  }, [recordingHotkey, permissions.platform, onSetHotkey, onResumeHotkey]);
 
   const toggleRecordingHotkey = () => {
     if (recordingHotkey) {
+      recordingRef.current = false;
       setRecordingHotkey(false);
       void onResumeHotkey();
     } else {
+      recordingRef.current = true;
       void onPauseHotkey();
       setRecordingHotkey(true);
     }
@@ -317,6 +335,19 @@ export function SettingsTab({
             label="Minimize to tray on close"
             onChange={(val) =>
               onUpdateSettings({ ...settings, minimize_to_tray: val })
+            }
+          />
+        </div>
+
+        <div className="mt-2 flex items-center justify-between">
+          <span className="text-xs text-zinc-600 dark:text-zinc-300">
+            Fluid header effect
+          </span>
+          <ToggleSwitch
+            checked={settings.fluid_effect_enabled}
+            label="Fluid header effect"
+            onChange={(val) =>
+              onUpdateSettings({ ...settings, fluid_effect_enabled: val })
             }
           />
         </div>

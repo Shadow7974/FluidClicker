@@ -87,12 +87,16 @@ pub fn setup_tray(app: &AppHandle, initial_profile_name: &str) -> tauri::Result<
 pub fn toggle_main_window(app: &AppHandle) {
     if let Some(win) = app.get_webview_window("main") {
         let visible = win.is_visible().unwrap_or(false);
-        if visible {
+        let minimized = win.is_minimized().unwrap_or(false);
+        let state = app.state::<AppState>();
+        if visible && !minimized {
             let _ = win.hide();
+            state.set_window_visible(app, false);
         } else {
             let _ = win.show();
             let _ = win.unminimize();
             let _ = win.set_focus();
+            state.set_window_visible(app, true);
         }
     }
 }

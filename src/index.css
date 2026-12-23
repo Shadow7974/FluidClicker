@@ -63,3 +63,43 @@ html.picker-mode #root {
   user-select: none;
   -webkit-user-select: none;
 }
+
+@keyframes fc-wave-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.fc-wave-back {
+  animation: fc-wave-drift 5.8s linear infinite reverse;
+}
+
+.fc-wave-front {
+  animation: fc-wave-drift 3.8s linear infinite;
+}
+
+.fc-wave-back-hold {
+  animation: fc-wave-drift 7.2s linear infinite reverse;
+}
+
+.fc-wave-front-hold {
+  animation: fc-wave-drift 5.0s linear infinite;
+}
+
+/* Freeze all CSS animations (fluid waves + status dot pulse) while minimized or hidden */
+.fc-paused,
+.fc-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-wave-back,
+  .fc-wave-front,
+  .fc-wave-back-hold,
+  .fc-wave-front-hold {
+    animation: none !important;
+  }
+}

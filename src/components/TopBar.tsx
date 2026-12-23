@@ -1,5 +1,6 @@
 import { Pin, PinOff } from "lucide-react";
 import type { EngineState } from "../types";
+import { FluidHeaderBg } from "./FluidHeaderBg";
 
 export type TabId = "clicker" | "profiles" | "settings";
 
@@ -9,6 +10,8 @@ interface TopBarProps {
   onTabChange: (tab: TabId) => void;
   alwaysOnTop: boolean;
   onToggleAlwaysOnTop: () => void;
+  fluidEffectEnabled: boolean;
+  animationsPaused: boolean;
 }
 
 const TABS: { id: TabId; label: string }[] = [
@@ -23,12 +26,14 @@ export function TopBar({
   onTabChange,
   alwaysOnTop,
   onToggleAlwaysOnTop,
+  fluidEffectEnabled,
+  animationsPaused,
 }: TopBarProps) {
   const dotClass =
     engineState === "running"
-      ? "bg-emerald-500 animate-pulse"
+      ? "bg-emerald-500 motion-safe:animate-pulse"
       : engineState === "holding"
-        ? "bg-amber-500 animate-pulse"
+        ? "bg-amber-500 motion-safe:animate-pulse"
         : "bg-zinc-400 dark:bg-zinc-600";
 
   const statusLabel =
@@ -39,8 +44,17 @@ export function TopBar({
         : "Idle";
 
   return (
-    <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-2.5 dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="flex shrink-0 items-center gap-1.5" title={statusLabel}>
+    <header className="relative flex h-10 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-zinc-200 bg-white px-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+      <FluidHeaderBg
+        enabled={fluidEffectEnabled}
+        engineState={engineState}
+        paused={animationsPaused}
+      />
+
+      <div
+        className="relative z-10 flex shrink-0 items-center gap-1.5"
+        title={statusLabel}
+      >
         <span
           aria-label={`Status: ${statusLabel}`}
           className={`h-2 w-2 rounded-full ${dotClass}`}
@@ -52,7 +66,7 @@ export function TopBar({
 
       <nav
         aria-label="Sections"
-        className="flex items-center rounded-md bg-zinc-100 p-0.5 dark:bg-zinc-800"
+        className="relative z-10 flex items-center rounded-md bg-zinc-100/90 p-0.5 dark:bg-zinc-800/90"
       >
         {TABS.map((tab) => {
           const active = activeTab === tab.id;
@@ -65,7 +79,7 @@ export function TopBar({
               className={`rounded px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
                 active
                   ? "bg-white text-zinc-900 shadow-2xs dark:bg-zinc-950 dark:text-zinc-100"
-                  : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                  : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
               }`}
             >
               {tab.label}
@@ -80,10 +94,10 @@ export function TopBar({
         title={alwaysOnTop ? "Always on top: On" : "Always on top: Off"}
         aria-label="Toggle always on top"
         aria-pressed={alwaysOnTop}
-        className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors ${
+        className={`relative z-10 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors ${
           alwaysOnTop
-            ? "border-blue-500/35 bg-blue-500/10 text-blue-600 dark:border-blue-400/35 dark:text-blue-400"
-            : "border-transparent text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            ? "border-blue-500/35 bg-blue-500/12 text-blue-600 dark:border-blue-400/35 dark:text-blue-400"
+            : "border-transparent text-zinc-500 hover:bg-zinc-100/80 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-200"
         }`}
       >
         {alwaysOnTop ? (

@@ -188,6 +188,10 @@ pub enum FailSafeCorner {
     BottomRight,
 }
 
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct AppSettings {
     pub theme: ThemeMode,
@@ -200,6 +204,8 @@ pub struct AppSettings {
     pub fail_safe_tolerance_px: u32,
     pub custom_max_cps: u32,
     pub high_speed_unlocked: bool,
+    #[serde(default = "default_true")]
+    pub fluid_effect_enabled: bool,
 }
 
 pub fn default_hotkey() -> String {
@@ -226,6 +232,7 @@ impl Default for AppSettings {
             fail_safe_tolerance_px: 4,
             custom_max_cps: DEFAULT_MAX_CPS_LOCKED,
             high_speed_unlocked: false,
+            fluid_effect_enabled: true,
         }
     }
 }
@@ -1025,5 +1032,30 @@ mod tests {
         settings.custom_max_cps = 900;
         sanitize_settings(&mut settings);
         assert_eq!(settings.custom_max_cps, 900);
+    }
+
+    #[test]
+    fn migrate_legacy_config_defaults_fluid_effect_enabled_and_preserves_profiles() {
+        let mut store = AppStore::default();
+        let mut custom_cfg = store.draft_config.clone();
+        custom_cfg.cps = 18.0;
+        create_profile(&mut store, "My Roblox Setup", custom_cfg).unwrap();
+        store.settings.custom_max_cps = 80;
+
+        let mut value = serde_json::to_value(&store).unwrap();
+        value
+            .get_mut("settings")
+            .and_then(|s| s.as_object_mut())
+            .unwrap()
+            .remove("fluid_effect_enabled");
+
+        let legacy_json = serde_json::to_string_pretty(&value).unwrap();
+        assert!(!legacy_json.contains("fluid_effect_enabled"));
+
+        let migrated = migrate_store_json(&legacy_json).unwrap();
+        assert!(migrated.settings.fluid_effect_enabled);
+        assert_eq!(migrated.settings.custom_max_cps, 80);
+        assert_eq!(migrated.profiles.len(), 4);
+        assert!(migrated.profiles.iter().any(|p| p.name == "My Roblox Setup"));
     }
 }

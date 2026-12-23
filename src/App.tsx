@@ -42,6 +42,8 @@ function MainApp() {
   const [permissions, setPermissions] =
     useState<PermissionStatus>(DEFAULT_PERMS);
   const [hotkeyError, setHotkeyError] = useState<string | null>(null);
+  const [rustWindowVisible, setRustWindowVisible] = useState(true);
+  const [docHidden, setDocHidden] = useState(() => document.hidden);
   const [activeTab, setActiveTab] = useState<TabId>("clicker");
   const [toast, setToast] = useState<{
     message: string;
@@ -72,6 +74,7 @@ function MainApp() {
         setStatus(boot.status);
         setPermissions(boot.permissions);
         setHotkeyError(boot.hotkey_error);
+        setRustWindowVisible(boot.window_visible);
       })
       .catch((err) => {
         if (!active) return;
@@ -100,6 +103,7 @@ function MainApp() {
   useEffect(() => {
     let unlistenStatus: (() => void) | undefined;
     let unlistenPicker: (() => void) | undefined;
+    let unlistenVisibility: (() => void) | undefined;
 
     void api.onEngineStatus((payload) => setStatus(payload)).then((fn) => {
       unlistenStatus = fn;
@@ -123,7 +127,19 @@ function MainApp() {
         unlistenPicker = fn;
       });
 
+    void api
+      .onWindowVisibility((payload) => setRustWindowVisible(payload.visible))
+      .then((fn) => {
+        unlistenVisibility = fn;
+      });
+
+    const onVisibilityChange = () => {
+      setDocHidden(document.hidden);
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     const onFocus = () => {
+      setDocHidden(document.hidden);
       void api
         .checkPermissions()
         .then(setPermissions)
@@ -134,6 +150,8 @@ function MainApp() {
     return () => {
       unlistenStatus?.();
       unlistenPicker?.();
+      unlistenVisibility?.();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("focus", onFocus);
       if (draftTimerRef.current !== null) {
         window.clearTimeout(draftTimerRef.current);
@@ -365,8 +383,14 @@ function MainApp() {
     );
   }
 
+  const animationsPaused = !rustWindowVisible || docHidden;
+
   return (
-    <div className="flex h-full flex-col bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div
+      className={`flex h-full flex-col bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 ${
+        animationsPaused ? "fc-paused" : ""
+      }`}
+    >
       <TopBar
         engineState={status.state}
         activeTab={activeTab}
@@ -378,6 +402,8 @@ function MainApp() {
             always_on_top: !store.settings.always_on_top,
           })
         }
+        fluidEffectEnabled={store.settings.fluid_effect_enabled}
+        animationsPaused={animationsPaused}
       />
 
       <AccessibilityBanner

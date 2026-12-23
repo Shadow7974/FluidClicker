@@ -4,16 +4,19 @@ pub mod engine;
 pub mod hotkeys;
 pub mod platform;
 pub mod tray;
+pub mod window_fx;
 
 use std::path::PathBuf;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Instant;
 
-use tauri::{AppHandle, Emitter, Manager, RunEvent, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, RunEvent, Window, WindowEvent};
 
 use crate::config::{load_store_from_path, AppStore};
 use crate::engine::{ClickerEngine, EngineStatusPayload};
 use crate::platform::{create_backend, InputBackend};
+use crate::window_fx::{is_iconic_minimize_position, ShakeDetector, WindowVisibilityPayload};
 
 pub struct AppState {
     pub config_path: PathBuf,
@@ -24,6 +27,8 @@ pub struct AppState {
     pub last_hotkey_error: Mutex<Option<String>>,
     pub hotkey_paused: AtomicBool,
     pub hotkey_is_down: AtomicBool,
+    pub shake_detector: Mutex<ShakeDetector>,
+    pub window_visible: AtomicBool,
 }
 
 impl AppState {
@@ -39,6 +44,25 @@ impl AppState {
         };
         tray::update_tray_state(app, payload.state, &profile_name);
     }
+
+    pub fn set_window_visible(&self, app: &AppHandle, visible: bool) {
+        let prev = self.window_visible.swap(visible, Ordering::SeqCst);
+        if !visible {
+            self.shake_detector.lock().unwrap().reset();
+        }
+        if prev != visible {
+            let _ = app.emit("window-visibility", WindowVisibilityPayload { visible });
+        }
+    }
+}
+
+fn is_main_window_visible(window: &Window, zero_size: bool) -> bool {
+    if zero_size {
+        return false;
+    }
+    let minimized = window.is_minimized().unwrap_or(false);
+    let shown = window.is_visible().unwrap_or(true);
+    shown && !minimized
 }
 
 pub fn run() {
@@ -94,6 +118,8 @@ pub fn run() {
                 last_hotkey_error: Mutex::new(None),
                 hotkey_paused: AtomicBool::new(false),
                 hotkey_is_down: AtomicBool::new(false),
+                shake_detector: Mutex::new(ShakeDetector::new()),
+                window_visible: AtomicBool::new(true),
             };
             app.manage(app_state);
 
@@ -114,15 +140,50 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if window.label() == "main" {
-                if let WindowEvent::CloseRequested { api, .. } = event {
-                    let state = window.app_handle().state::<AppState>();
-                    let minimize = state.store.lock().unwrap().settings.minimize_to_tray;
-                    if minimize {
-                        api.prevent_close();
-                        let _ = window.hide();
-                    } else {
-                        state.engine.stop_and_join("Window closed");
+                match event {
+                    WindowEvent::CloseRequested { api, .. } => {
+                        let state = window.app_handle().state::<AppState>();
+                        let minimize = state.store.lock().unwrap().settings.minimize_to_tray;
+                        if minimize {
+                            api.prevent_close();
+                            let _ = window.hide();
+                            state.set_window_visible(window.app_handle(), false);
+                        } else {
+                            state.engine.stop_and_join("Window closed");
+                        }
                     }
+                    WindowEvent::Resized(size) => {
+                        let state = window.app_handle().state::<AppState>();
+                        let visible =
+                            is_main_window_visible(window, size.width == 0 || size.height == 0);
+                        state.set_window_visible(window.app_handle(), visible);
+                    }
+                    WindowEvent::Focused(_) => {
+                        let state = window.app_handle().state::<AppState>();
+                        let visible = is_main_window_visible(window, false);
+                        state.set_window_visible(window.app_handle(), visible);
+                    }
+                    WindowEvent::Moved(pos) => {
+                        let state = window.app_handle().state::<AppState>();
+                        let iconic = is_iconic_minimize_position(pos.x, pos.y);
+                        let visible = !iconic && is_main_window_visible(window, false);
+                        state.set_window_visible(window.app_handle(), visible);
+                        if visible {
+                            let fluid_enabled =
+                                state.store.lock().unwrap().settings.fluid_effect_enabled;
+                            if fluid_enabled {
+                                let maybe_shake = state
+                                    .shake_detector
+                                    .lock()
+                                    .unwrap()
+                                    .record_move(Instant::now(), pos.x, pos.y);
+                                if let Some(payload) = maybe_shake {
+                                    let _ = window.app_handle().emit("window-shake", payload);
+                                }
+                            }
+                        }
+                    }
+                    _ => {}
                 }
             }
         })

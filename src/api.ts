@@ -9,6 +9,8 @@ import type {
   EngineStatusPayload,
   ImportResult,
   PermissionStatus,
+  WindowShakePayload,
+  WindowVisibilityPayload,
 } from "./types";
 
 export const api = {
@@ -61,4 +63,16 @@ export const api = {
 
   onPickerResult: (cb: (point: CursorPoint) => void): Promise<UnlistenFn> =>
     listen<CursorPoint>("picker-result", (event) => cb(event.payload)),
+
+  onWindowShake: (
+    cb: (payload: WindowShakePayload) => void,
+  ): Promise<UnlistenFn> =>
+    listen<WindowShakePayload>("window-shake", (event) => cb(event.payload)),
+
+  onWindowVisibility: (
+    cb: (payload: WindowVisibilityPayload) => void,
+  ): Promise<UnlistenFn> =>
+    listen<WindowVisibilityPayload>("window-visibility", (event) =>
+      cb(event.payload),
+    ),
 };
