@@ -1,6 +1,6 @@
 [package]
 name = "fluidclicker"
-version = "0.1.1"
+version = "0.1.2"
 description = "Lightweight, offline, open-source desktop auto-clicker for Windows and macOS"
 authors = ["Shadow7974"]
 edition = "2021"
