@@ -33,16 +33,6 @@ Download the latest installers from **[GitHub Releases](https://github.com/Shado
    ```
 3. Grant **Accessibility** access in **System Settings → Privacy & Security → Accessibility**. Screen Recording is not required.
 
-## Development
-
-Requires Node.js 22+ and Rust stable (on Linux: `libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libxtst-dev`).
-
-```bash
-npm install
-npm run build
-cargo test --manifest-path src-tauri/Cargo.toml
-npm run tauri dev
-```
 
 ## License
 
