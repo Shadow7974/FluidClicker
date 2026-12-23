@@ -4,11 +4,11 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 
 const WINDOW_DURATION: Duration = Duration::from_millis(400);
-const EMIT_THROTTLE: Duration = Duration::from_millis(110);
-const MIN_SEGMENT_PX: i32 = 12;
-const MIN_SHAKE_TRAVEL_PX: i32 = 42;
-const MIN_FLICK_DELTA_PX: i32 = 48;
-const MIN_FLICK_SPEED_PX_PER_SEC: f32 = 1800.0;
+const EMIT_THROTTLE: Duration = Duration::from_millis(100);
+const MIN_SEGMENT_PX: i32 = 10;
+const MIN_SHAKE_TRAVEL_PX: i32 = 30;
+const MIN_FLICK_DELTA_PX: i32 = 36;
+const MIN_FLICK_SPEED_PX_PER_SEC: f32 = 1350.0;
 const MAX_JUMP_PX: i32 = 2500;
 const MAX_SAMPLES: usize = 64;
 
@@ -242,6 +242,20 @@ mod tests {
         let payload = flick.expect("vigorous flick should emit slosh");
         assert_eq!(payload.direction, 1.0);
         assert!(payload.intensity >= 0.20 && payload.intensity <= 0.80);
+    }
+
+    #[test]
+    fn small_quick_wiggle_triggers_slosh() {
+        let mut detector = ShakeDetector::new();
+        let t0 = Instant::now();
+        assert!(detector.record_move(t0, 300, 200).is_none());
+        assert!(detector
+            .record_move(t0 + Duration::from_millis(35), 318, 200)
+            .is_none());
+        let wiggle = detector.record_move(t0 + Duration::from_millis(70), 300, 200);
+        let payload = wiggle.expect("small quick reversal should trigger visible slosh");
+        assert_eq!(payload.direction, -1.0);
+        assert!(payload.intensity >= 0.25 && payload.intensity <= 1.0);
     }
 
     #[test]

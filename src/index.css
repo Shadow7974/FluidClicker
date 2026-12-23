@@ -2,6 +2,80 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  /* Light mode fluid surface palette (clean coastal cyan-azure) */
+  --fc-back-top: #7dd3fc;
+  --fc-back-top-op: 0.34;
+  --fc-back-bot: #0284c7;
+  --fc-back-bot-op: 0.44;
+
+  --fc-mid-top: #38bdf8;
+  --fc-mid-top-op: 0.46;
+  --fc-mid-bot: #0369a1;
+  --fc-mid-bot-op: 0.62;
+  --fc-mid-crest: rgba(186, 230, 253, 0.72);
+
+  --fc-front-top: #38bdf8;
+  --fc-front-top-op: 0.62;
+  --fc-front-mid: #0ea5e9;
+  --fc-front-mid-op: 0.78;
+  --fc-front-bot: #0284c7;
+  --fc-front-bot-op: 0.90;
+
+  --fc-crest-rim: rgba(2, 132, 199, 0.52);
+  --fc-crest-hi: rgba(240, 249, 255, 0.96);
+}
+
+.dark {
+  /* Dark mode fluid surface palette (deep translucent ocean cyan) */
+  --fc-back-top: #0ea5e9;
+  --fc-back-top-op: 0.24;
+  --fc-back-bot: #0369a1;
+  --fc-back-bot-op: 0.46;
+
+  --fc-mid-top: #38bdf8;
+  --fc-mid-top-op: 0.36;
+  --fc-mid-bot: #0284c7;
+  --fc-mid-bot-op: 0.60;
+  --fc-mid-crest: rgba(125, 211, 252, 0.48);
+
+  --fc-front-top: #38bdf8;
+  --fc-front-top-op: 0.54;
+  --fc-front-mid: #0ea5e9;
+  --fc-front-mid-op: 0.72;
+  --fc-front-bot: #075985;
+  --fc-front-bot-op: 0.90;
+
+  --fc-crest-rim: rgba(56, 189, 248, 0.50);
+  --fc-crest-hi: rgba(224, 242, 254, 0.90);
+}
+
+/* Slightly brighter, fresher aqua sheen while actively clicking */
+.fc-fluid-running {
+  --fc-front-top: #22d3ee;
+  --fc-front-top-op: 0.68;
+  --fc-front-mid: #0ea5e9;
+  --fc-front-mid-op: 0.84;
+  --fc-crest-hi: rgba(236, 254, 255, 1);
+}
+
+.dark .fc-fluid-running {
+  --fc-front-top: #22d3ee;
+  --fc-front-top-op: 0.62;
+  --fc-front-mid: #0ea5e9;
+  --fc-front-mid-op: 0.78;
+  --fc-crest-hi: rgba(207, 250, 254, 0.96);
+}
+
+/* Calmer, deeper ocean tone while holding input continuously */
+.fc-fluid-holding {
+  --fc-front-top: #38bdf8;
+  --fc-front-top-op: 0.56;
+  --fc-front-mid: #0284c7;
+  --fc-front-mid-op: 0.76;
+  --fc-crest-hi: rgba(224, 242, 254, 0.92);
+}
+
 @layer base {
   html,
   body,
@@ -73,33 +147,58 @@ html.picker-mode #root {
   }
 }
 
-.fc-wave-back {
-  animation: fc-wave-drift 5.8s linear infinite reverse;
+@keyframes fc-hold-breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+  }
 }
 
-.fc-wave-front {
-  animation: fc-wave-drift 3.8s linear infinite;
+.fc-wave-back-run {
+  animation: fc-wave-drift 9.4s linear infinite reverse;
+}
+
+.fc-wave-mid-run {
+  animation: fc-wave-drift 5.7s linear infinite;
+}
+
+.fc-wave-front-run {
+  animation: fc-wave-drift 3.5s linear infinite;
 }
 
 .fc-wave-back-hold {
-  animation: fc-wave-drift 7.2s linear infinite reverse;
+  animation: fc-wave-drift 13.5s linear infinite reverse;
+}
+
+.fc-wave-mid-hold {
+  animation: fc-wave-drift 8.6s linear infinite;
 }
 
 .fc-wave-front-hold {
-  animation: fc-wave-drift 5.0s linear infinite;
+  animation: fc-wave-drift 5.6s linear infinite;
 }
 
-/* Freeze all CSS animations (fluid waves + status dot pulse) while minimized or hidden */
+.fc-hold-breathe {
+  animation: fc-hold-breathe 3.6s ease-in-out infinite;
+}
+
+/* Freeze all CSS animations (fluid waves, hold breath, status dot pulse) while minimized or hidden */
 .fc-paused,
 .fc-paused * {
   animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fc-wave-back,
-  .fc-wave-front,
+  .fc-wave-back-run,
+  .fc-wave-mid-run,
+  .fc-wave-front-run,
   .fc-wave-back-hold,
-  .fc-wave-front-hold {
+  .fc-wave-mid-hold,
+  .fc-wave-front-hold,
+  .fc-hold-breathe {
     animation: none !important;
   }
 }
