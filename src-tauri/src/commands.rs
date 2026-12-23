@@ -30,6 +30,7 @@ pub struct BootstrapState {
     pub permissions: PermissionStatus,
     pub hotkey_error: Option<String>,
     pub window_visible: bool,
+    pub app_version: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -72,6 +73,7 @@ pub fn get_bootstrap_state(state: State<'_, AppState>) -> BootstrapState {
         permissions,
         hotkey_error,
         window_visible,
+        app_version: env!("CARGO_PKG_VERSION").to_string(),
     }
 }
 
@@ -529,4 +531,88 @@ pub fn open_accessibility_settings(state: State<'_, AppState>) -> Result<(), Str
         .backend
         .open_accessibility_settings()
         .map_err(|e| e.to_string())
+}
+
+const PROJECT_REPO_URL: &str = "https://github.com/Shadow7974/FluidClicker";
+const PROJECT_RELEASES_URL: &str = "https://github.com/Shadow7974/FluidClicker/releases";
+
+/// Strictly resolves an allowlisted project link target to its hardcoded URL.
+/// Arbitrary URLs supplied by the frontend are never accepted.
+pub fn resolve_project_link(target: &str) -> Result<&'static str, String> {
+    match target {
+        "repo" => Ok(PROJECT_REPO_URL),
+        "releases" => Ok(PROJECT_RELEASES_URL),
+        _ => Err(format!("Unknown project link target: '{target}'")),
+    }
+}
+
+fn open_external_url(url: &str) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", url])
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| format!("Failed to open browser: {e}"))
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(url)
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| format!("Failed to open browser: {e}"))
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(url)
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| format!("Failed to open browser: {e}"))
+    }
+}
+
+#[tauri::command]
+pub fn open_project_link(target: String) -> Result<(), String> {
+    let url = resolve_project_link(&target)?;
+    open_external_url(url)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolve_project_link_allows_only_known_targets() {
+        assert_eq!(
+            resolve_project_link("repo").unwrap(),
+            "https://github.com/Shadow7974/FluidClicker"
+        );
+        assert_eq!(
+            resolve_project_link("releases").unwrap(),
+            "https://github.com/Shadow7974/FluidClicker/releases"
+        );
+
+        for invalid in [
+            "",
+            "Repo",
+            "RELEASES",
+            "repo ",
+            " releases",
+            "issues",
+            "https://github.com/Shadow7974/FluidClicker",
+            "https://example.com",
+            "file:///etc/passwd",
+            "javascript:alert(1)",
+        ] {
+            assert!(
+                resolve_project_link(invalid).is_err(),
+                "expected '{invalid}' to be rejected"
+            );
+        }
+    }
 }

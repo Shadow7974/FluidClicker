@@ -9,6 +9,7 @@ import type {
   EngineStatusPayload,
   ImportResult,
   PermissionStatus,
+  ProjectLinkTarget,
   WindowShakePayload,
   WindowVisibilityPayload,
 } from "./types";
@@ -55,6 +56,8 @@ export const api = {
 
   checkPermissions: () => invoke<PermissionStatus>("check_permissions"),
   openAccessibilitySettings: () => invoke<void>("open_accessibility_settings"),
+  openProjectLink: (target: ProjectLinkTarget) =>
+    invoke<void>("open_project_link", { target }),
 
   onEngineStatus: (
     cb: (payload: EngineStatusPayload) => void,

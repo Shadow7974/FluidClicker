@@ -42,6 +42,7 @@ function MainApp() {
   const [permissions, setPermissions] =
     useState<PermissionStatus>(DEFAULT_PERMS);
   const [hotkeyError, setHotkeyError] = useState<string | null>(null);
+  const [appVersion, setAppVersion] = useState("");
   const [rustWindowVisible, setRustWindowVisible] = useState(true);
   const [docHidden, setDocHidden] = useState(() => document.hidden);
   const [activeTab, setActiveTab] = useState<TabId>("clicker");
@@ -74,6 +75,7 @@ function MainApp() {
         setStatus(boot.status);
         setPermissions(boot.permissions);
         setHotkeyError(boot.hotkey_error);
+        setAppVersion(boot.app_version);
         setRustWindowVisible(boot.window_visible);
       })
       .catch((err) => {
@@ -466,6 +468,7 @@ function MainApp() {
             settings={store.settings}
             permissions={permissions}
             hotkeyError={hotkeyError}
+            appVersion={appVersion}
             onUpdateSettings={handleUpdateSettings}
             onSetHotkey={handleSetHotkey}
             onPauseHotkey={handlePauseHotkey}
@@ -477,6 +480,11 @@ function MainApp() {
             }
             onRecheckPermissions={handleRecheckPermissions}
             onRestorePresets={handleRestorePresets}
+            onOpenProjectLink={(target) =>
+              void api
+                .openProjectLink(target)
+                .catch((err) => showToast(String(err), "error"))
+            }
           />
         )}
       </main>

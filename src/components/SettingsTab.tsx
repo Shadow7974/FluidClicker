@@ -11,6 +11,7 @@ import {
   type AppSettings,
   type FailSafeCorner,
   type PermissionStatus,
+  type ProjectLinkTarget,
   type ThemeMode,
 } from "../types";
 import { HighSpeedModal } from "./HighSpeedModal";
@@ -20,6 +21,7 @@ interface SettingsTabProps {
   settings: AppSettings;
   permissions: PermissionStatus;
   hotkeyError: string | null;
+  appVersion: string;
   onUpdateSettings: (next: AppSettings) => void;
   onSetHotkey: (shortcut: string) => Promise<void>;
   onPauseHotkey: () => Promise<void>;
@@ -27,6 +29,7 @@ interface SettingsTabProps {
   onOpenAccessibilitySettings: () => void;
   onRecheckPermissions: () => void;
   onRestorePresets: () => void;
+  onOpenProjectLink: (target: ProjectLinkTarget) => void;
 }
 
 const CORNERS: { id: FailSafeCorner; label: string }[] = [
@@ -40,6 +43,7 @@ export function SettingsTab({
   settings,
   permissions,
   hotkeyError,
+  appVersion,
   onUpdateSettings,
   onSetHotkey,
   onPauseHotkey,
@@ -47,6 +51,7 @@ export function SettingsTab({
   onOpenAccessibilitySettings,
   onRecheckPermissions,
   onRestorePresets,
+  onOpenProjectLink,
 }: SettingsTabProps) {
   const [recordingHotkey, setRecordingHotkey] = useState(false);
   const [showHighSpeedModal, setShowHighSpeedModal] = useState(false);
@@ -403,6 +408,36 @@ export function SettingsTab({
             <RotateCcw className="h-3 w-3" />
             Restore default presets
           </button>
+        </div>
+
+        <div className="mt-2 flex items-center justify-between border-t border-zinc-100 pt-2 dark:border-zinc-800">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-xs text-zinc-600 dark:text-zinc-300">
+              Version
+            </span>
+            <span className="tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400">
+              {appVersion ? `v${appVersion}` : "—"}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onOpenProjectLink("repo")}
+              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            >
+              GitHub
+              <ExternalLink className="h-2.5 w-2.5 opacity-70" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenProjectLink("releases")}
+              title="Check for updates on GitHub Releases"
+              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            >
+              Releases
+              <ExternalLink className="h-2.5 w-2.5 opacity-70" />
+            </button>
+          </div>
         </div>
       </section>
 

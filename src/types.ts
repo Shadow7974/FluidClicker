@@ -119,12 +119,15 @@ export interface PermissionStatus {
   notes: string | null;
 }
 
+export type ProjectLinkTarget = "repo" | "releases";
+
 export interface BootstrapState {
   store: AppStore;
   status: EngineStatusPayload;
   permissions: PermissionStatus;
   hotkey_error: string | null;
   window_visible: boolean;
+  app_version: string;
 }
 
 export interface WindowShakePayload {

@@ -214,6 +214,7 @@ pub fn run() {
             commands::cancel_coordinate_picker,
             commands::check_permissions,
             commands::open_accessibility_settings,
+            commands::open_project_link,
         ])
         .build(tauri::generate_context!())
         .expect("error while building FluidClicker")
