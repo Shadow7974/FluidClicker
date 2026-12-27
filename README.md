@@ -2,7 +2,37 @@
 
 Desktop auto-clicker for **Windows** and **macOS**, built with Tauri v2 and Rust. Configuration is stored locally as JSON with no network requests.
 
-**[Releases](https://github.com/Shadow7974/FluidClicker/releases)**
+**[Download Latest Release](https://github.com/Shadow7974/FluidClicker/releases)**
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/clicker.png" alt="FluidClicker Clicker tab" width="260" />
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/profiles.png" alt="FluidClicker Profiles tab" width="260" />
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/screenshots/settings.png" alt="FluidClicker Settings tab" width="260" />
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <strong>Clicker</strong><br />
+      <sub>Configure synced <code>Interval</code> or <code>CPS</code> speed, optional jitter, mouse click/hold or key press actions, target coordinates, and repeat mode.</sub>
+    </td>
+    <td valign="top">
+      <strong>Profiles</strong><br />
+      <sub>Built-in game presets (<code>Cookie Clicker</code>, <code>Roblox Rapid</code>, <code>Roblox Anti-AFK</code>) plus unlimited custom profiles with search and JSON import/export.</sub>
+    </td>
+    <td valign="top">
+      <strong>Settings</strong><br />
+      <sub>Customize the global <code>Toggle</code>/<code>Hold</code> hotkey, corner fail-safe, max CPS limit (up to 1000), theme, tray behavior, and fluid header effect.</sub>
+    </td>
+  </tr>
+</table>
 
 ## Features
 
@@ -13,6 +43,7 @@ Desktop auto-clicker for **Windows** and **macOS**, built with Tauri v2 and Rust
 - **Hotkeys:** Global `Toggle` or `Hold` mode (`F6` on Windows, `⌘⇧C` on macOS, rebindable).
 - **Safety:** Screen-corner fail-safe and automatic input release on stop or exit.
 - **Profiles:** Unlimited local profiles with JSON import/export (built-in presets included).
+- **Desktop UI:** `System`, `Dark`, and `Light` themes, always-on-top pin, optional minimize to tray, and a fluid header wave that reacts to clicking and window movement (toggleable in Settings).
 
 ## Installation
 
@@ -32,7 +63,6 @@ Download the latest installers from **[GitHub Releases](https://github.com/Shado
    xattr -cr /Applications/FluidClicker.app
    ```
 3. Grant **Accessibility** access in **System Settings → Privacy & Security → Accessibility**. Screen Recording is not required.
-
 
 ## License
 
